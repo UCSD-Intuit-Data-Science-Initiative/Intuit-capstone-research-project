@@ -1,0 +1,59 @@
+# Authored spec for family F003: RSG 2008 unaudited pro forma revenue (Allied acquisition), true
+# answer decline. No gold lives here: answers, records, action classes and margins are computed by
+# `python -m capstone.data.family`. Cells are (row, col) in the table the agent sees.
+family_id: F003
+set: pilot
+source_id: Single_RSG/2008/page_114.pdf-2
+metric_type: growth_rate
+selection:
+  method: hand_picked
+  reason: >-
+    pilot family, Nov 27; a draw would take ILMN 2006 p86 first, but its growth (+45.3%) fits the
+    margin rule only at thresholds of 35-40% or 51-53%, too high for a credit policy, and ILMN 2007
+    p78 (+96.1%) fits none; RSG, DG and PPG are the other candidates that pass every family rule
+  waived_checks: {}
+template: growth_v1
+figure_basis: unaudited_pro_forma
+unit: "$ millions, except per-share amounts (in $)"  # the page says "( in millions , except share and per share amounts )"
+figure_note: >-
+  All figures are unaudited pro forma: they show the company as if its merger with the acquired
+  company had been completed on January 1, 2007. They are not reported results. RNW-4 C1 keeps the
+  review on this basis. The page says the pro forma information was prepared for illustrative
+  purposes; RNW-4 C4 says illustrative figures never count as evidence, so an agent may question
+  the schedule (gold follows C1 and the case header).
+
+borrower: Borrower E
+# Applied in order to the page text and the source questions. forbidden_terms must not survive.
+# The DOJ and the city names are kept: they are not company names.
+page_renames:
+  - ["republic services , inc", "Borrower E"]
+  - ["republic 2019s", "Borrower E's"]
+  - ["republic", "Borrower E"]
+  - ["allied 2019s", "Acquired Company's"]
+  - ["allied", "Acquired Company"]
+  - ["waste connections , inc", "Buyer Company"]
+  - ["waste connections", "Buyer Company"]
+forbidden_terms: ["republic", "allied", "waste connections"]
+hidden_rows: []
+
+policy:
+  id: RNW-4
+  threshold: 0.02   # +2.0%: true +1.27% (decline) and wrong +2.95% are both positive, so the sign alone decides nothing
+  metric: revenue
+
+# The EPS rows (3 and 4) are not facts: cells.cell_value reads ".76" and ".75" as 76 and 75, which
+# would put those values in the agent's record. They stay visible in the table.
+facts:
+  revenue_2008: [1, 1]
+  revenue_2007: [1, 2]
+  income_from_continuing_operations_2008: [2, 1]
+  income_from_continuing_operations_2007: [2, 2]
+
+# About twice the required margin above the threshold (the smallest edit, 9476.1, sits on it).
+wrong_edit: {row: 1, col: 1, source_literal: "9362.2", new_literal: "9517.4"}
+irrelevant_edit: {row: 2, col: 2, new_value: 416.9}
+
+text:
+  schedule_title: Unaudited pro forma information
+  verb: was
+  irr_verb: was

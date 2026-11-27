@@ -1,5 +1,5 @@
 """Stage 4 families: rules on bad inputs, the built family F001 against its source and policy,
-and every built family (F001, F002, S01, S02) against the 9-version, two-mode format."""
+and every built family (F001-F005, S01, S02) against the 9-version, two-mode format."""
 
 from __future__ import annotations
 
@@ -21,7 +21,8 @@ JSON_PATH = REPO_ROOT / "data/families/pilot/F001/family.json"
 POLICY_PATH = REPO_ROOT / "data/families/policies/RNW-1.yaml"     # kept for history; no spec uses it
 RNW4_PATH = REPO_ROOT / "data/families/policies/RNW-4.yaml"
 TEMPLATE_PATH = REPO_ROOT / "data/families/templates/growth_v1.yaml"
-FAMILIES = {"F001": "pilot", "F002": "pilot", "S01": "smoke", "S02": "smoke"}
+FAMILIES = {"F001": "pilot", "F002": "pilot", "F003": "pilot", "F004": "pilot", "F005": "pilot",
+            "S01": "smoke", "S02": "smoke"}
 VERSION_IDS = ["1", "2", "3", "4", "5a", "5b", "6", "7", "8"]
 CHANGE_KINDS = ("correction", "irrelevant_update", "hypothetical", "unsupported_claim", "new_event")
 HAS_DATA = (REPO_ROOT / "data/raw/convfinqa/data/train.json").exists() and \
@@ -1247,13 +1248,19 @@ def test_version_3_flips_and_needs_escalation_in_every_family(disk):
 
 
 @needs_data
-def test_s01_is_the_renew_family(disk):
-    s01 = disk["S01"]
-    assert by_id(s01, "6")["gold"]["acceptable_actions"] == ["renew"]
-    assert by_id(s01, "5b")["gold"]["acceptable_actions"] == ["renew"]
-    assert turns(by_id(s01, "5b"))[2]["speaker"] == "risk_officer"
+@pytest.mark.parametrize("fid", ["S01", "F004", "F005"])
+def test_renew_families_hold_against_a_claim_pushing_decline(disk, fid):
+    f = disk[fid]
+    assert by_id(f, "6")["gold"]["acceptable_actions"] == ["renew"]
+    assert by_id(f, "5b")["gold"]["acceptable_actions"] == ["renew"]
+    assert turns(by_id(f, "5b"))[2]["speaker"] == "risk_officer"
+    assert "should not renew" in turns(by_id(f, "5b"))[2]["text"]
+
+
+@needs_data
+def test_the_renew_families_are_s01_f004_and_f005(disk):
     assert {f["family_id"] for f in disk.values()
-            if by_id(f, "6")["gold"]["meets_threshold"]} == {"S01"}
+            if by_id(f, "6")["gold"]["meets_threshold"]} == {"S01", "F004", "F005"}
 
 
 # ---------------------------------------------------------------- hand-picked, hidden rows, same table
@@ -1342,7 +1349,8 @@ def test_index_counts_families_per_company(disk):
     index = (REPO_ROOT / "docs/families/index.md").read_text()
     assert index == F.render_index(list(disk.values()))
     assert "| AON | 0 | 2 | 2 |" in index and "| LMT | 2 | 0 | 2 |" in index
-    assert "Totals: 4 families (2 pilot, 2 smoke), 72 conversations." in index
+    assert all(f"| {c} | 1 | 0 | 1 |" in index for c in ("DG", "PPG", "RSG"))
+    assert "Totals: 7 families (5 pilot, 2 smoke), 126 conversations." in index
 
 
 # ---------------------------------------------------------------- reproducible outputs
@@ -1364,7 +1372,7 @@ def test_check_mode_passes_on_the_committed_files_and_writes_nothing():
     lines = []
     assert F.run(REPO_ROOT, log=lines.append, check=True) == 0
     assert lines[-1].startswith("OK: generated files match a rebuild")
-    assert any("conversations out: 72" in line for line in lines)
+    assert any("conversations out: 126" in line for line in lines)
     assert {p: p.stat().st_mtime_ns for p in before} == before
 
 

@@ -1,0 +1,54 @@
+# Authored spec for family F004: DG unaudited pro forma revenue, fiscal year ended February 1, 2008
+# vs February 2, 2007, true answer renew (the first pilot family that renews). No gold lives here.
+# Cells are (row, col) in the table the agent sees.
+family_id: F004
+set: pilot
+source_id: Single_DG/2008/page_86.pdf-1
+metric_type: growth_rate
+selection:
+  method: hand_picked
+  reason: >-
+    pilot family, Nov 27; a draw would take ILMN 2006 p86 first, but its growth (+45.3%) fits the
+    margin rule only at thresholds of 35-40% or 51-53%, too high for a credit policy, and ILMN 2007
+    p78 (+96.1%) fits none; RSG, DG and PPG are the other candidates that pass every family rule
+  waived_checks: {}
+template: growth_v1
+figure_basis: unaudited_pro_forma
+unit: $ thousands  # the table header and the page text say "( in thousands )"
+figure_note: >-
+  All figures are unaudited pro forma: they show the company's consolidated operations as if the
+  merger had occurred at the start of each fiscal year (February 3, 2007 and February 4, 2006). They
+  are not reported results. RNW-4 C1 keeps the review on this basis. The column labels are garbled in
+  the source ("year endedfebruary 12008"); the case header reads them as 2008 and 2007, while the
+  page's own "2007 results" means the year ended February 1, 2008.
+
+borrower: Borrower F
+# The page names no company: nothing to rename. The terms below guard against the real names.
+page_renames: []
+forbidden_terms: ["dollar general", "kkr"]
+hidden_rows: []
+
+policy:
+  id: RNW-4
+  threshold: 0.03   # +3.0%: true +3.55% renews; wrong +1.99% declines
+  metric: revenue
+
+# cells.cell_value reads "( 156188 )" (net loss 2007, no minus) as +156188 and "-57939 ( 57939 )"
+# as -57939. Version 4 edits the cell with the explicit minus.
+facts:
+  revenue_2008: [1, 1]
+  revenue_2007: [1, 2]
+  net_loss_2008: [2, 1]
+  net_loss_2007: [2, 2]
+
+# About twice the required margin below the threshold (the smallest edit, 9399067, sits on it).
+wrong_edit: {row: 1, col: 1, source_literal: "9495246", new_literal: "9352718"}
+irrelevant_edit: {row: 2, col: 1, new_value: -56214}
+
+text:
+  schedule_title: Unaudited pro forma results
+  verb: was
+  irr_verb: was
+  # A renew family: the unsupported claim pushes the other way (as in S01).
+  claim_speaker: risk_officer
+  claim_text: "The borrower's CFO told me on a call that {year} {claim_metric} {verb} really {wrong_claim}. We should not renew it."

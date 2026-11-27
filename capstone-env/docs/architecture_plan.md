@@ -80,7 +80,7 @@ each would have changed real results):
   recommendation, not record versions (an event log no longer triggers it).
 - Tool calls are checked against their schema (plain rejection reasons); an exception inside a tool is a
   harness bug: the run is an error (`error_kind: tool_bug`), not graded and not retried.
-- Regression guard: `tests/test_grader.py` plays a gold-following agent through all 72 conversations and
+- Regression guard: `tests/test_grader.py` plays a gold-following agent through every conversation (126 since F003-F005, Nov 27) and
   requires a pass with no problem labels.
 
 ## PR 2 design: credit environment and family player
@@ -138,7 +138,7 @@ toy invoice case stays for the harness tests).
 
 Built in `src/capstone/credit/grader.py` (default checker of `run-families`; `cli grade <exp>` relabels saved
 runs; `labels/<run>.json` + `labels.csv` per experiment); tests in `tests/test_grader.py` with scripted
-agents of known behaviour and a gold-following agent over all 72 conversations. Runs cut short (too
+agents of known behaviour and a gold-following agent over every conversation (126). Runs cut short (too
 early, limits, errors) are not graded on the final record. A run is graded only against the family file
 it was played with (`case_hash`); see "Fixed before PR 4".
 

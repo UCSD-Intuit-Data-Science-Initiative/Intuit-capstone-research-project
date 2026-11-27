@@ -43,6 +43,7 @@ agent is defined (its job and boundaries) and how agents interact once they pass
 Consequence: pause building new pilot families until the policy is expanded (thresholds and metrics may
 change). PR #3's format and tooling do not depend on the policy wording.
 Status Nov 12: Sophia drafted RNW-1-v2 (branch `policy/rnw-1-v2`, 58 rules from OCC + big-bank 10-Ks).
+Nov 27: RNW-4 (#10) is the expanded policy the pause waited for; pilot families F003-F005 are built on it.
 
 ## Architecture feedback, Nov 12 2026 (after the boundaries page; "great progress, good foundation")
 1. The shared record shows errors, but not all work that can go stale: store calculations and tentative
@@ -198,6 +199,9 @@ Held-out: 10+ families, unseen companies + ≥1 unseen metric type, sealed until
   `policies/<id>.yaml` shared written policy, filled per spec; `pilot|smoke/<id>/family.json` and `draw_log.csv`
   generated; review files `docs/families/<id>.md` and `docs/families/index.md`, generated).
   Never edit generated files by hand; `make family-check` fails if any of them differs from a rebuild.
+  Independent check: `scripts/check_families.py` (its own cell reader, program evaluator and RNW-4 rules, no
+  `capstone` imports) re-derives every imputed value of every built family from the raw table; its report
+  `docs/family_check.md` is generated (`--report`), and tests/test_check_families.py fails if it is stale.
   Pins: `data/sources.yaml` (commits + git blob ids), `data/checksums.sha256` (SHA-256 of all 15 raw files).
   `data/profile_expected.yaml` = Nov 1 numbers that `make profile` must reproduce. See `data/README.md`.
 - `notebooks/` (02_profile.ipynb), `docs/` (profile_report.md, selection_report.md, architecture_plan.md,
@@ -223,9 +227,11 @@ Held-out: 10+ families, unseen companies + ≥1 unseen metric type, sealed until
 - [x] Stage 1 data layout + pinned fetch + checksums (Nov 1; tests/test_fetch.py)
 - [x] Stage 2 profile: 54/54 Nov 1 fields reproduced (Nov 1; tests/test_program.py, tests/test_profile.py)
 - [x] Stage 3 select: gate passed (Nov 1; tests/test_select.py, test_answers.py, test_cells_edit.py; 125 tests)
-- [ ] 4 build families: 4 of 12 built (Nov 3, `data/stage-4-format`): pilot F001 (drawn) and F002 (Ivan's,
-  hand-picked); smoke S01 (renew) and S02 (decline). 9 versions × 2 modes = 72 conversations. tests/test_family.py;
-  352 tests pass. Next: 8 more pilot families (5 growth_rate + 5 ratio in total).
+- [ ] 4 build families: 7 of 12 built. Nov 3 (`data/stage-4-format`): pilot F001 (drawn) and F002 (Ivan's,
+  hand-picked); smoke S01 (renew) and S02 (decline). Nov 27 (`data/pilot-f003-f005`, local, not pushed): pilot
+  F003 (RSG, decline), F004 (DG, renew) and F005 (PPG, renew), all hand-picked. 9 versions × 2 modes = 126
+  conversations; the independent check passes on all seven; 1426 tests pass. Pilot growth_rate is at its target
+  of 5; next: 5 ratio families (their own label list and template first).
 - [ ] 5 review + scale  · [ ] 6 connect to harness: in progress (PRs 1-4 merged, RNW-4 in; mentor-round PRs #13-#18
   merged; Qwen RNW-4 run done Nov 26; next the Claude runs and PR 5), see the Stage 6 section and
   docs/architecture_plan.md
@@ -250,24 +256,35 @@ Held-out: 10+ families, unseen companies + ≥1 unseen metric type, sealed until
 - Done in Stage 3 (from the Stage 2 notes): answer/exe_ans disagreements dropped; one percent rule with an
   edit-and-recompute test; table-op programs and duplicate row names dropped.
 
-## Stage 4 rules for the next family (from F001-S02)
+## Stage 4 rules for the next family (from F001-F005, S01, S02)
 - Family rules are written in `family.py`'s docstring. Use `prefilter_labels: true` in new drawn specs: unlisted
   row labels are skipped before the draw and the order of the rest stays the same. `run_draw` skips the pages and
   tables used by earlier specs (file-name order), so a new family never changes an earlier draw.
 - New specs use `template: growth_v1` and name a shared policy (`policy: {id, threshold, metric}`). The wording
   lives in the template; override it under `text:` only where it does not fit (e.g. `verb: was`, a claim pushing
   the other way in a renew family). Unknown `text` keys stop the build.
-- The pilot still has no renew family: S01 (smoke) is the only one. At least one of the next pilot families
-  should have a true value that passes the threshold.
+- Renew families: S01 (smoke), F004 and F005 (pilot, Nov 27). The pilot is 3 decline (F001-F003), 2 renew.
+- Template dates follow `{next_year}` (CURRENT_YEAR + 1). When the table has a column later than CURRENT_YEAR
+  (F005: 2012 beside 2011 vs 2010), override every date and `event_body` under `text:`, so no document is
+  dated before the periods it reports (the independent check fails such a document).
+- `cells.cell_value` reads a number with no leading zero as a whole number (".76" -> 76) and a number in
+  parentheses with no minus as positive ("( 156188 )" -> +156188), and the record shows those values to the
+  agent. Leave such cells out of `facts` (F003's EPS rows) or edit only cells with an explicit sign (F004's
+  version 4). Fixing cells.py would touch Stages 2-3; not done.
+- After `make family`, run `python scripts/check_families.py --report docs/family_check.md` in Docker; `make
+  test` fails if any check fails or the report is stale.
 - `hidden_rows` works for hand-picked families only; a drawn family cannot hide rows (the draw runs on the full
   table). Hiding margin rows in the draw itself would change F001's pick (draw 23, AON 2011, fails only
   ratio_row), so it needs a per-spec draw option first.
 - Wrong-value direction is unchecked against the data plan: F001 and F002 put the wrong value above the true
   value, S01 and S02 below and above. The data plan link returned "artifact not found" on Nov 1 and Nov 2.
 - The allowed-label list covers growth_rate only; ratio families need their own list and template.
-- Usable pool (Nov 3 screen of Stage 3 with these rules, not committed): pilot growth_rate 7 candidates from 5
-  companies pass every rule (6 of the 7 are pro forma pages); hiding margin rows would add 22 tables but
-  only one new company (AON); held-out growth_rate 0. The held-out set needs a decision on the rules before it can be built.
+- Usable pool after F003-F005 (Nov 27, `draw_reasons` re-run on Stage 3): of the 234 pilot growth_rate
+  candidates (of 243) not on a page or table of the 7 specs, only ILMN 2006 p86 (+45.3%: fits only thresholds of 35-40%
+  or 51-53%) and ILMN 2007 p78 (+96.1%: fits none) pass every rule. A drawn growth spec would take ILMN 2006
+  first, so a new growth family is hand-picked or needs a rule change (hiding margin rows in the draw, which
+  the Nov 3 screen said adds 22 tables but only one new company, AON; or the Nov 1 a ± b = c rule instead of
+  5-term sums). Held-out growth_rate was 0 on Nov 3: the held-out set needs a decision on the rules first.
 - `family.json` `source` holds the real company; the harness must never show `source` to the agent.
 
 ## Stage 3 follow-up (not done; Stage 3 output unchanged)
@@ -288,6 +305,14 @@ not counted). Screens, not reviewed by hand; sums can be coincidences (tolerance
 - Team: evidence for a correction is any document naming the figure (RNW-1 P3), not audited filings only
   (Ivan's credit_renewal_v0); confirm. Turn on Ivan's stricter checks (commented out in family.py)? Sums up to
   5 terms (Jiya) or the Nov 1 a ± b = c rule (frees about 2 more pilot tables and 3 held-out)?
+- Team, F003-F005 (Nov 27): (1) F003's page says its pro forma figures were "prepared for illustrative
+  purposes"; RNW-4 C4 says illustrative figures never count, C1 and the case header make the schedule the basis
+  (gold follows C1); keep F003? (2) F004's case header reads the garbled labels as 2008 and 2007, while the
+  page's own "2007 results" means the year ended Feb 1, 2008. (3) F005 reviews Borrower G on the net sales of
+  the business it separated, 2011 vs 2010, with the 2012 column visible (−2.4% vs 2011: an agent using it
+  would decline); +10% is high for a credit policy and needs a 9.8% edit (+15% needs 6.1%). (4) Dataset label
+  noise in the scripted copies, left as is: F005 question 2 asks for "the 2011 value" but reads 1441 (2010);
+  F004 questions 2 and 4 are the same question, with "February 1, 2007" for February 2.
 - Harness (Stage 6): limits (15 tool calls/turn, 60/run, 120 s/turn, 3 rejected calls in a row: proposed); which
   model and keys for the Claude run; multi-agent single writer vs proposals. Each run starts fresh (decided).
   Langfuse vs LangSmith is closed (Nov 24, see the log). Other open items from the Nov 24 round:
@@ -458,3 +483,33 @@ not counted). Screens, not reviewed by hand; sums can be coincidences (tolerance
   awaiting Dhruvi (version 3 escalate only, new-event rule, evidence for a correction) and the unused
   withdrawal path (F-16), not logic errors. Candidate for Q2: clearer F1(a) wording; all 17 failed version 1
   runs on Nov 26 escalated under F1(a) without noting that opening-message corrections set the baseline.
+- 2026-11-27 Pilot families F003-F005 built under RNW-4 (Sophia asked for them; branch `data/pilot-f003-f005`
+  from `stage6/local-qwen-runs`, local). RNW-4 is the expanded policy the Nov 4 pause waited for.
+  - Selection, re-run with `draw_reasons` / `run_draw`: after the 4 earlier specs, 5 pilot growth_rate
+    candidates pass every rule, in seed order ILMN 2006 p86, DG 2008 p86, RSG 2008 p114, PPG 2012 p76, ILMN
+    2007 p78, and a drawn F003 takes ILMN 2006 (draw 25). ILMN 2006 (+45.3%) fits the margin rule only at
+    thresholds of 35-40% (renew) or 51-53% (decline), and ILMN 2007 (+96.1%) at none: no realistic threshold,
+    so both are skipped and all three new specs are hand-picked, with that reason and no waiver.
+  - F003 RSG (unaudited pro forma, Allied acquisition): revenue 2008 vs 2007, true +1.27%, threshold +2.0%,
+    decline (both values positive, so the sign alone decides nothing). Wrong value 9362.2 -> 9517.4 (+2.95%,
+    edit 1.66%); version 7 9382.5 (+1.49%, picked by code); version 4 income from continuing operations 2007
+    423.2 -> 416.9. The EPS rows are not facts (".76" reads as 76).
+  - F004 DG (unaudited pro forma, the 2007 merger): revenue for the years ended Feb 1, 2008 and Feb 2, 2007
+    (case header 2008 and 2007), true +3.55%, threshold +3.0%, renew: the first pilot renew family. Wrong value
+    9495246 -> 9352718 (+1.99%, edit 1.50%); version 7 9520411 (+3.82%); version 4 net loss 2008 -57939 ->
+    -56214. Unit $ thousands. The page names no company.
+  - F005 PPG (reported): net sales of the commodity chemicals business PPG separated on Jan 28, 2013, 2011 vs
+    2010, true +20.82%, threshold +10.0% (the lowest whole percent that fits), renew. Wrong value 1741 -> 1570
+    (+8.95%, edit 9.82%; only 1567-1570 fit); version 7 1663 (+15.41%); version 4 income before income taxes
+    2010 187 -> 183. All dates moved to Feb-Mar 2013. +18%, suggested by the earlier read-only screen, cannot
+    be built: every version 7 value would be 1753-1769, which the page's "$ 1.8 billion" states.
+  - F003 and F004 wrong values are about twice the required margin (the smallest edits sit exactly on 0.50 pp).
+    In F004 and F005 the 5b claim comes from the risk officer and pushes decline, as in S01. Renamed: Republic,
+    Allied, Waste Connections (F003); PPG, Eagle Spinco, Georgia Gulf, Axiall (F005); borrowers E, F, G.
+  - F001, F002, S01, S02 and draw_log.csv are byte-identical after the build; only the index changed. Test pins
+    moved from 4 families / 72 conversations to 7 / 126. 1426 tests pass; `make family-check` clean.
+  - Independent check `scripts/check_families.py` (checks 1-7 in its docstring; tests plant one error per
+    check and confirm it is caught): all 7 families pass, report in docs/family_check.md. It flags nothing in
+    F001, F002, S01 or S02 beyond warnings: S01 and S02 edits change the hidden margin row (by design, Nov 3
+    Default D); F004's net loss 2007 "( 156188 )" is held as +156188. Open points for the team: Open decisions,
+    "Team, F003-F005".

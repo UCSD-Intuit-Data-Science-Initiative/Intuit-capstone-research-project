@@ -297,7 +297,7 @@ ORACLE_CASES = [(p, v["version_id"], m) for p in sorted((ROOT / "data/families")
 
 
 def test_the_oracle_covers_every_conversation():
-    assert len(ORACLE_CASES) == 72
+    assert len(ORACLE_CASES) == 126
 
 
 @pytest.mark.parametrize("path,vid,mode", ORACLE_CASES,
