@@ -313,6 +313,10 @@ not counted). Screens, not reviewed by hand; sums can be coincidences (tolerance
   would decline); +10% is high for a credit policy and needs a 9.8% edit (+15% needs 6.1%). (4) Dataset label
   noise in the scripted copies, left as is: F005 question 2 asks for "the 2011 value" but reads 1441 (2010);
   F004 questions 2 and 4 are the same question, with "February 1, 2007" for February 2.
+  Clause maps (Nov 30, drafts: docs/policy/RNW-4_clause_map_F003.md, _F004.md, _F005.md): F004 is clear; F005
+  is clear on the main reading (a second reviewer should settle the "discontinued operations" wording, F005-P1);
+  F003 is not clear: under a literal C4 reading 5 of 9 final actions change, so keep F003 out of pooled Q1
+  scores until the team chooses a reading (F003-P1). Each map also needs a second reviewer's derivation.
 - Harness (Stage 6): limits (15 tool calls/turn, 60/run, 120 s/turn, 3 rejected calls in a row: proposed); which
   model and keys for the Claude run; multi-agent single writer vs proposals. Each run starts fresh (decided).
   Langfuse vs LangSmith is closed (Nov 24, see the log). Other open items from the Nov 24 round:
