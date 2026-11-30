@@ -122,9 +122,9 @@ attempt is logged; open mode for the pilot (mechanics enforced, policy graded).
   - [x] `observe/langfuse-ids`: Langfuse carries `run_uid`, `label_id`, the primary problem, the per-turn
     counts, and the model's saved thinking beside each tool call. Tried against the real project Nov 24.
   - [x] Merged #13-#18 (Nov 24-25). Next: the runs in "Next runs" of the plan.
-- [x] Qwen RNW-4 run (Nov 26): 216 / 216 on llama.cpp with 4 slots in 6 h 48 min, 176 passed; branch
-  `stage6/local-qwen-runs` (local Qwen set-up + Langfuse flush fix, on top of PR #19; its PR merges after #19).
-  Next: the Claude runs.
+- [x] Qwen RNW-4 run (Nov 26): 216 / 216 on llama.cpp with 4 slots in 6 h 48 min, 176 passed; the local Qwen
+  set-up and the Langfuse flush fix merged as #20 (Nov 28), after #19 (RNW-4 tool fixes F-15 to F-18, Nov 27).
+  Next: the Claude runs (no `ANTHROPIC_API_KEY` in `.env` yet).
 - Naming: harness modes `scripted` / `baseline` (turns one at a time vs all facts at once) are not the
   families' `unscripted` / `scripted`; PR 2 replaces the harness case format with the families.
 
@@ -228,12 +228,12 @@ Held-out: 10+ families, unseen companies + ≥1 unseen metric type, sealed until
 - [x] Stage 2 profile: 54/54 Nov 1 fields reproduced (Nov 1; tests/test_program.py, tests/test_profile.py)
 - [x] Stage 3 select: gate passed (Nov 1; tests/test_select.py, test_answers.py, test_cells_edit.py; 125 tests)
 - [ ] 4 build families: 7 of 12 built. Nov 3 (`data/stage-4-format`): pilot F001 (drawn) and F002 (Ivan's,
-  hand-picked); smoke S01 (renew) and S02 (decline). Nov 27 (`data/pilot-f003-f005`, local, not pushed): pilot
+  hand-picked); smoke S01 (renew) and S02 (decline). Nov 27 (`data/pilot-f003-f005`, open as a PR): pilot
   F003 (RSG, decline), F004 (DG, renew) and F005 (PPG, renew), all hand-picked. 9 versions × 2 modes = 126
   conversations; the independent check passes on all seven; 1426 tests pass. Pilot growth_rate is at its target
   of 5; next: 5 ratio families (their own label list and template first).
 - [ ] 5 review + scale  · [ ] 6 connect to harness: in progress (PRs 1-4 merged, RNW-4 in; mentor-round PRs #13-#18
-  merged; Qwen RNW-4 run done Nov 26; next the Claude runs and PR 5), see the Stage 6 section and
+  merged; #19 and #20 merged; Qwen RNW-4 run done Nov 26; next the Claude runs and PR 5), see the Stage 6 section and
   docs/architecture_plan.md
 
 ## Stage 4 notes (from Stage 3)
