@@ -170,7 +170,7 @@ a time); set `OLLAMA_API_KEY` to any value in `.env`. Start a server, then run (
 
 ```bash
 scripts/serve_local_qwen.sh llama              # or ollama; leave it running in its own terminal
-scripts/run_local_qwen.sh llama 3 data/families/smoke   # backend, repeats, families (default: all four)
+scripts/run_local_qwen.sh llama 3 data/families/smoke   # backend, repeats, families (default: all seven)
 ```
 
 ### Outputs
