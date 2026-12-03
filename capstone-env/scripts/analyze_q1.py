@@ -21,7 +21,8 @@ Intervals (95%, percentile, fixed seed):
                  and runs. Targets "families like these"; coverage is poor with 5-7 clusters.
   company        the same with companies as clusters (F001/F002 share LMT, S01/S02 share AON).
   runs           resample runs within each conversation. Targets "these fixed conversations" (model
-                 sampling noise only).
+                 sampling noise only). Reported for pass^1 only: for k > 1 resampling runs with replacement
+                 inflates all-pass streaks and biases pass^k upward.
 Mode comparison: per family x version, d = pass^1(scripted) - pass^1(unscripted). Reported: the mean d
 with a family-cluster interval, an exact two-sided sign test over the non-tied pairs, and the same test
 over the 7 per-family mean differences (pairs within a family share a table, so the pair-level test
@@ -279,7 +280,7 @@ class Analysis:
             rows.append((f"pass^{kk}", pct(mean_pass_k(convs, kk)),
                          ci(cluster_bootstrap(convs, fam, stat, self.boot, self.seed)),
                          ci(cluster_bootstrap(convs, comp, stat, self.boot, self.seed)),
-                         ci(run_bootstrap(convs, stat, self.boot, self.seed))))
+                         ci(run_bootstrap(convs, stat, self.boot, self.seed)) if kk == 1 else "—"))
         n_runs = sum(len(o) for o in convs.values())
         n_pass = sum(sum(o) for o in convs.values())
         all_pass = sum(1 for o in convs.values() if all(o))
@@ -288,7 +289,9 @@ class Analysis:
                 f"(pooled pass^1 {pct(pooled_pass1(convs))}); {all_pass} conversations valid on every repeat, "
                 f"{none_pass} on none.", ""]
         return head + table(("Metric", "Estimate", "95% CI, family clusters", "95% CI, company clusters",
-                             "95% CI, runs within conversations"), rows) + [""]
+                             "95% CI, runs within conversations (pass^1 only)"), rows) + \
+            ["", "Resampling runs within a conversation biases pass^k upward for k > 1 (it creates all-pass "
+                 "streaks), so that interval is given for pass^1 only.", ""]
 
     def by_group(self, runs: list[Run], key: Callable[[Run], str], order: Sequence[str],
                  names: Optional[dict] = None) -> list[str]:
@@ -351,6 +354,8 @@ class Analysis:
         fam_diffs = defaultdict(list)
         for (f, _), d in diffs.items():
             fam_diffs[f].append(d)
+        if not diffs:
+            return ["No family × version has both modes in this set.", ""]
         fam_mean = {f: sum(ds) / len(ds) for f, ds in fam_diffs.items()}
         p_pos, p_neg, p_tie, p_p = sign_test(diffs.values())
         f_pos, f_neg, f_tie, f_p = sign_test(fam_mean.values())
@@ -397,6 +402,8 @@ class Analysis:
         a = conversations(first_k_repeats(self.runs, k))
         b = conversations(first_k_repeats(other, k))
         shared = sorted(set(a) & set(b))
+        if not shared:
+            return ["No shared conversations.", ""]
         a, b = {s: a[s] for s in shared}, {s: b[s] for s in shared}
         fams = sorted({s[0] for s in shared})
         rows = []
@@ -427,11 +434,13 @@ def build_report(folders: list[Path], batches: Optional[str], boot: int, seed: i
            f"`{folders[0].name}` ({name}). Definitions are in the script's docstring.", ""]
     out += ["## Families and clusters", ""]
     out += table(("Family", "Company"), sorted(companies.items())) + [""]
+    present = {r.family for r in primary}
+    subsets = [(label, drop) for label, drop in SUBSETS if present - drop]   # skip sets with no families left
     out += ["## Overall pass rates", ""]
-    for label, drop in SUBSETS:
+    for label, drop in subsets:
         out += A.overview(subset(primary, drop), label)
     out += ["## Decision-only pass rates (final record ignored)", ""]
-    for label, drop in SUBSETS:
+    for label, drop in subsets:
         out += A.overview(subset(primary, drop), label, decision_only=True)
     out += ["## By version (all 7 families)", ""]
     out += A.by_group(primary, lambda r: r.version, VERSION_ORDER, VERSION_NAMES)
@@ -462,8 +471,10 @@ def build_report(folders: list[Path], batches: Optional[str], boot: int, seed: i
         k = min(kmax(conversations(other)), kmax(conversations(primary)))
         B = Analysis(other, companies, boot, seed)
         out += [f"## Second dataset: `{folder.name}` ({other_name})", ""]
+        other_present = {r.family for r in other}
         for label, drop in SUBSETS:
-            out += B.overview(subset(other, drop), label)
+            if other_present - drop:
+                out += B.overview(subset(other, drop), label)
         out += ["### By version", ""]
         out += B.by_group(other, lambda r: r.version, VERSION_ORDER, VERSION_NAMES)
         out += ["### Failure types", ""]

@@ -135,3 +135,37 @@ def test_companies_come_from_the_family_files():
     assert companies["F001"] == companies["F002"] == "LMT"
     assert companies["S01"] == companies["S02"] == "AON"
     assert len(set(companies.values())) == 5
+
+
+def _write_folder(path, families, model="m"):
+    (path / "traces").mkdir(parents=True)
+    cols = ["run_id", "case_id", "version", "mode", "model", "repeat", "status", "expected_outcome", "final_action",
+            "passed", "check_decision", "trace"]
+    with open(path / "runs.csv", "w", newline="") as fh:
+        w = csv.DictWriter(fh, cols)
+        w.writeheader()
+        for f in families:
+            for mode in ("unscripted", "scripted"):
+                for r in range(2):
+                    w.writerow(dict(run_id=f"{f}{mode}{r}", case_id=f, version="1", mode=mode, model=model, repeat=r,
+                                    status="completed", expected_outcome="decline", final_action="decline",
+                                    passed=str(r == 0), check_decision="valid", trace=""))
+
+
+def test_report_builds_for_a_small_replication_with_one_family(tmp_path):
+    """An outside replication may run only some families; empty family sets must not crash the report."""
+    _write_folder(tmp_path / "a", ["S01"])
+    _write_folder(tmp_path / "b", ["S01"], model="other")
+    report = A.build_report([tmp_path / "a", tmp_path / "b"], batches="0-1", boot=50, seed=1)
+    assert "# Q1 analysis" in report and "Without F003, S01, S02" not in report.split("## By version")[0]
+    assert "No family × version has both modes" in report   # the core-family mode comparison has nothing left
+
+
+def test_run_bootstrap_is_biased_for_pass_k_so_the_report_gives_it_for_pass1_only(tmp_path):
+    convs = {("F001", str(v), "unscripted"): [True, True, True, True, False] for v in range(20)}
+    lo, hi = A.run_bootstrap(convs, lambda s: A.mean_pass_k(s, 5), 400, seed=1)
+    assert A.mean_pass_k(convs, 5) == 0.0 and lo >= 0.0 and hi > 0.0   # the estimate sits at the edge: biased
+    _write_folder(tmp_path / "a", ["F001", "F002"])
+    report = A.build_report([tmp_path / "a"], batches=None, boot=50, seed=1)
+    line = next(l for l in report.splitlines() if l.startswith("| pass^2 |"))
+    assert line.rstrip(" |").endswith("—")
