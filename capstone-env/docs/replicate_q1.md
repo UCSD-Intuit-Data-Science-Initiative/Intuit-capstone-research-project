@@ -69,13 +69,16 @@ docker compose run --rm dev python scripts/q1_report_stats.py \
   results/qwen_k10 results/gemma_k10 --out results/q1_replication_stats.txt
 docker compose run --rm dev python scripts/check_q1_runs.py \
   results/qwen_k10 results/gemma_k10 --out results/q1_replication_setup.md
+docker compose run --rm dev python scripts/plot_q1.py \
+  results/qwen_k10 results/gemma_k10 --out results/q1_figures
 ```
 
 - `analyze_q1.py`: pass rates, intervals, failure types, mode and model comparisons (`docs/q1_analysis.md`).
 - `q1_report_stats.py`: the per-version, per-turn and label counts the Results and Discussion quote, and F003 on its own (`docs/q1_report_stats.txt`).
 - `check_q1_runs.py`: wall time, code commits, retries, stop reasons, and a check that every trace of a model saw the same prompt, tools, limits, model settings and family files (`docs/q1_run_setup.md`).
+- `plot_q1.py`: the report's figures, drawn with `analyze_q1.py`'s loaders and estimators so each figure matches its table. It works with any number of repeats, and the same folders always give byte-identical files. It writes to `results/q1_figures/`, which git ignores, so only the code is in the repo.
 
-The report's headline numbers leave out F003 (RNW-4 gives it two readings); they are the "Without F003" sections.
+The report's headline numbers leave out F003 (RNW-4 gives it two readings); they are the "Without F003" sections. The figures use the same set by default; `plot_q1.py --all-families` draws all seven.
 
 ## 5. What to expect
 
