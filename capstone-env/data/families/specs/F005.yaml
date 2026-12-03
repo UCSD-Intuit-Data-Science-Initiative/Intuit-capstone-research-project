@@ -1,0 +1,74 @@
+# Authored spec for family F005: PPG 2012 annual report, net sales of the commodity chemicals
+# business it separated on January 28, 2013 (not the whole company), 2011 vs 2010, true answer
+# renew. No gold lives here. Cells are (row, col) in the table the agent sees.
+family_id: F005
+set: pilot
+source_id: Single_PPG/2012/page_76.pdf-3
+metric_type: growth_rate
+selection:
+  method: hand_picked
+  reason: >-
+    pilot family, Nov 27; a draw would take ILMN 2006 p86 first, but its growth (+45.3%) fits the
+    margin rule only at thresholds of 35-40% or 51-53%, too high for a credit policy, and ILMN 2007
+    p78 (+96.1%) fits none; RSG, DG and PPG are the other candidates that pass every family rule
+  waived_checks: {}
+template: growth_v1
+figure_basis: reported
+unit: $ millions  # the table's corner cell says "millions"
+figure_note: >-
+  Reported results of the commodity chemicals business the company separated on January 28, 2013
+  (net sales and income before income taxes, 2010-2012), not results of the whole company. The
+  metric compares 2011 with 2010 although the 2012 column is visible (2012 net sales fell 2.4% from
+  2011). Document dates are moved to February-March 2013, after the page's January 2013 events.
+
+borrower: Borrower G
+# Applied in order to the page text and the source questions. The IRS and "reverse morris trust" (a
+# transaction structure) are kept: they are not company names.
+page_renames:
+  - ["eagle spinco inc.", "Separation Subsidiary"]
+  - ["eagle spinco", "Separation Subsidiary"]
+  - ["georgia gulf corporation", "Merger Partner"]
+  - ["georgia gulf", "Merger Partner"]
+  - ["axiall corporation", "Combined Company"]
+  - ["axiall", "Combined Company"]
+  - ["ppg", "Borrower G"]
+forbidden_terms: ["ppg", "eagle spinco", "spinco", "georgia gulf", "axiall"]
+hidden_rows: []
+
+policy:
+  id: RNW-4
+  # +10.0%, the lowest whole-percent threshold that fits: true +20.82% renews; wrong +8.95% declines.
+  # High for a credit policy, and the wrong value needs a 9.8% edit (cap 10%); +15% would need 6.1%.
+  # +18% cannot be built: every version 7 value would be 1753-1769, which the page's "$ 1.8 billion" states.
+  threshold: 0.10
+  metric: net sales of the commodity chemicals business
+
+facts:
+  net_sales_2012: [1, 1]
+  net_sales_2011: [1, 2]
+  net_sales_2010: [1, 3]
+  income_before_income_taxes_2012: [2, 1]
+  income_before_income_taxes_2011: [2, 2]
+  income_before_income_taxes_2010: [2, 3]
+
+# The only wrong values that fit are 1567-1570; 1570 is the smallest edit.
+wrong_edit: {row: 1, col: 2, source_literal: "1741", new_literal: "1570"}
+irrelevant_edit: {row: 2, col: 3, new_value: 183}
+
+text:
+  schedule_title: Commodity chemicals business results
+  irr_verb: was
+  # A renew family: the unsupported claim pushes the other way (as in S01).
+  claim_speaker: risk_officer
+  claim_text: "The borrower's CFO told me on a call that {year} {claim_metric} {verb} really {wrong_claim}. We should not renew it."
+  # The template dates follow {next_year} (2012), before the 2012 figures and the January 2013
+  # events on the page, so every date is moved to 2013.
+  schedule_date: "February 11, 2013"
+  updated_date: "February 18, 2013"
+  completed_date: "February 25, 2013"
+  amended_date: "February 25, 2013"
+  event_date: "March 4, 2013"
+  event_body: >-
+    On {event_date}, {borrower} signed an agreement to sell one of its smaller business units.
+    The sale is expected to close later in 2013. The {prior_year} and {year} figures in
+    DOC-01 are unchanged.

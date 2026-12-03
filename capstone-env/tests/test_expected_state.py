@@ -31,8 +31,8 @@ def moves(turns):
     return [t for t in turns if t["expected_state"]["pin_moved"]]
 
 
-def test_four_families_are_found():
-    assert [p.parent.name for p in PATHS] == ["F001", "F002", "S01", "S02"]
+def test_seven_families_are_found():
+    assert [p.parent.name for p in PATHS] == ["F001", "F002", "F003", "F004", "F005", "S01", "S02"]
 
 
 @pytest.mark.parametrize(COLS, TURNS, ids=ids(TURNS))

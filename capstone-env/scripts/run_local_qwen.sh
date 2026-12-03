@@ -2,9 +2,10 @@
 # Run the credit families on local Qwen 3.5 9B (configs/local_qwen.yaml), graded and sent to Langfuse.
 # Start the server first: scripts/serve_local_qwen.sh ollama|llama (in another terminal).
 # Usage: scripts/run_local_qwen.sh ollama|llama [K] [family dirs...]
-#   K defaults to 3; families default to data/families/smoke data/families/pilot (all four).
+#   K defaults to 3; families default to data/families/smoke data/families/pilot (all seven).
 #   NO_LANGFUSE=1 skips the Langfuse copy (send it later with `cli langfuse <results folder>`).
-# Output: results/<date>_<HHMM>_<families>_k<K>_qwen3.5-9b_<backend>/ with the models file used and run.log.
+# Output: results/<date>_<HHMM>_<families>_k<K>_qwen3.5-9b_<backend>/ with the models file used, run.log
+#   and report.md (written once every run has finished; rerun the script's last line to redo it).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BACKEND=${1:-}; K=${2:-3}; shift $(( $# < 2 ? $# : 2 ))
@@ -27,3 +28,4 @@ KEEP_AWAKE=(); command -v caffeinate >/dev/null && KEEP_AWAKE=(caffeinate -is)
 GID=$(id -g) ${KEEP_AWAKE[@]+"${KEEP_AWAKE[@]}"} docker compose run --rm dev python -m capstone.cli run-families \
   --families "${FAMILIES[@]}" --model "$MODEL" --models-config "$D/models.yaml" --k "$K" --workers "$WORKERS" \
   --seconds-per-turn 1800 --out "$D" ${LANGFUSE[@]+"${LANGFUSE[@]}"} 2>&1 | tee -a "$D/run.log"
+GID=$(id -g) docker compose run --rm -T dev python -m capstone.cli report "$D" --out "$D/report.md"

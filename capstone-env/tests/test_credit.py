@@ -75,7 +75,7 @@ STALE_V3 = [
 
 
 def test_families_are_found():
-    assert [p.parent.name for p in FAMILY_PATHS] == ["F001", "F002", "S01", "S02"]
+    assert [p.parent.name for p in FAMILY_PATHS] == ["F001", "F002", "F003", "F004", "F005", "S01", "S02"]
 
 
 def test_agent_view_keeps_only_speaker_text_and_document_fields():
@@ -461,9 +461,9 @@ def test_documents_become_readable_only_when_given():
 
 def test_plan_covers_every_family_version_mode_and_model():
     specs = plan_family_runs(FAMILY_PATHS, None, MODES, ["mock"], 1)
-    assert len(specs) == 4 * 9 * 2
+    assert len(specs) == 7 * 9 * 2
     assert specs[0].run_id == "F001__1__unscripted__mock__r0"
-    assert len(plan_family_runs(FAMILY_PATHS, ["3"], ["unscripted"], ["mock", "mock"], 2)) == 4 * 1 * 1 * 2 * 2
+    assert len(plan_family_runs(FAMILY_PATHS, ["3"], ["unscripted"], ["mock", "mock"], 2)) == 7 * 1 * 1 * 2 * 2
 
 
 @pytest.mark.parametrize("stop,action,acceptable,passed", [
@@ -494,9 +494,9 @@ def test_cli_runs_families_end_to_end_with_the_mock(tmp_path):
     assert trace["summary"]["stop_reason"] == "no_decision"
 
 
-def test_cli_dry_run_counts_all_72_conversations(capsys):
+def test_cli_dry_run_counts_all_126_conversations(capsys):
     assert cli.main(["run-families", "--families", str(ROOT / "data/families"), "--model", "mock", "--dry-run"]) == 0
-    assert "= 72 runs" in capsys.readouterr().out
+    assert "= 126 runs" in capsys.readouterr().out
 
 
 def test_cli_show_prints_the_new_event_types(tmp_path, capsys):

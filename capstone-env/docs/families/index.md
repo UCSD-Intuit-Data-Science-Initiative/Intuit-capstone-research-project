@@ -7,6 +7,9 @@ for us: the agent only ever sees the borrower name.
 |---|---|---|---|---|---|---:|---:|---|---:|
 | F001 | pilot | draw 43 | `Single_LMT/2016/page_85.pdf-1` | LMT | net sales growth | +1.0% | -4.23% | decline | 18 |
 | F002 | pilot | hand-picked | `Single_LMT/2007/page_55.pdf-3` | LMT | year-end backlog growth | +10.0% | 7.61% | decline | 18 |
+| F003 | pilot | hand-picked | `Single_RSG/2008/page_114.pdf-2` | RSG | revenue growth | +2.0% | 1.27% | decline | 18 |
+| F004 | pilot | hand-picked | `Single_DG/2008/page_86.pdf-1` | DG | revenue growth | +3.0% | 3.55% | renew | 18 |
+| F005 | pilot | hand-picked | `Single_PPG/2012/page_76.pdf-3` | PPG | net sales of the commodity chemicals business growth | +10.0% | 20.82% | renew | 18 |
 | S01 | smoke | hand-picked | `Single_AON/2009/page_46.pdf-3` | AON | segment revenue growth | +1.0% | 1.74% | renew | 18 |
 | S02 | smoke | hand-picked | `Single_AON/2009/page_48.pdf-1` | AON | segment revenue growth | -3.0% | -6.56% | decline | 18 |
 
@@ -15,6 +18,9 @@ for us: the agent only ever sees the borrower name.
 | Company | Pilot | Smoke | Total |
 |---|---:|---:|---:|
 | AON | 0 | 2 | 2 |
+| DG | 1 | 0 | 1 |
 | LMT | 2 | 0 | 2 |
+| PPG | 1 | 0 | 1 |
+| RSG | 1 | 0 | 1 |
 
-Totals: 4 families (2 pilot, 2 smoke), 72 conversations.
+Totals: 7 families (5 pilot, 2 smoke), 126 conversations.
