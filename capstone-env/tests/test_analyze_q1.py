@@ -169,3 +169,20 @@ def test_run_bootstrap_is_biased_for_pass_k_so_the_report_gives_it_for_pass1_onl
     report = A.build_report([tmp_path / "a"], batches=None, boot=50, seed=1)
     line = next(l for l in report.splitlines() if l.startswith("| pass^2 |"))
     assert line.rstrip(" |").endswith("—")
+
+
+def test_the_headline_set_leaves_out_f003_in_every_section_the_report_quotes(tmp_path):
+    """The report pools the families other than F003; the script must give each quoted section for that set."""
+    _write_folder(tmp_path / "a", ["F001", "F003"])
+    _write_folder(tmp_path / "b", ["F001", "F003"], model="other")
+    report = A.build_report([tmp_path / "a", tmp_path / "b"], batches=None, boot=50, seed=1)
+    assert A.HEADLINE == ("Without F003", frozenset({"F003"}))
+    for heading in ("## By version (Without F003)", "## Failure types (Without F003)",
+                    "## Mode comparison (Without F003)", "### By version (Without F003)",
+                    "### Failure types (Without F003)", "### Mode comparison (Without F003)",
+                    "### Decision-only pass rates (final record ignored)"):
+        assert heading in report, heading
+    comparison = report.split("### other vs m")[1]
+    assert "**Without F003**" in comparison
+    section = report.split("## By version (Without F003)")[1].split("##")[0]
+    assert "| 1 Upfront | 2 |" in section          # F001's two modes only: F003 is left out
