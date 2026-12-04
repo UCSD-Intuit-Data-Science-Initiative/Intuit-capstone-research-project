@@ -173,6 +173,11 @@ scripts/serve_local_qwen.sh llama              # or ollama; leave it running in 
 scripts/run_local_qwen.sh llama 3 data/families/smoke   # backend, repeats, families (default: all seven)
 ```
 
+To replicate the Q1 report (Qwen 3.5 9B and Gemma 4 26B-A4B, both at k=10) and check the numbers against ours, follow
+[docs/replicate_q1.md](docs/replicate_q1.md). `scripts/analyze_q1.py`, `scripts/q1_report_stats.py` and
+`scripts/check_q1_runs.py` compute every reported number from the run folders. `scripts/plot_q1.py` draws the
+report's figures from the same folders.
+
 ### Outputs
 
 `<out>/traces/<case>__<version>__<mode>__<model>__r<repeat>.json` holds the run metadata and

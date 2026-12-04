@@ -1,0 +1,18 @@
+# Local Gemma 4 26B-A4B (4-bit) on llama.cpp llama-server, the second model in the Q1 report.
+# Copied from the run's results/2026-12-01_1252_rnw4_all-families_k5_gemma4-26b-a4b_llama-np4/models.yaml.
+# Start the server (model file and revision: docs/replicate_q1.md):
+#   llama-server -m ~/models/gemma-4-26B-A4B-it-UD-Q4_K_M.gguf --jinja -np 4 -c 131072 -fa on \
+#     --host 127.0.0.1 --port 11438 --alias gemma4:26b-a4b
+# The server ignores the API key, but the client needs one: OLLAMA_API_KEY=any value in .env.
+
+llama-gemma4-26b:
+  provider: openai        # llama-server ignores the key, but the client needs one: OLLAMA_API_KEY=any value
+  model: gemma4:26b-a4b   # the server's --alias
+  base_url: http://host.docker.internal:11438/v1
+  api_key_env: OLLAMA_API_KEY
+  params:
+    max_tokens: 16384
+    temperature: 1.0
+    top_p: 0.95
+    extra_body: {top_k: 64, chat_template_kwargs: {enable_thinking: true}}
+  price: {input: 0, output: 0}

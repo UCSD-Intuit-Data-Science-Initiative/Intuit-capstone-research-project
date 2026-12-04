@@ -1,0 +1,727 @@
+
+######## llama-qwen9b k10 (2026-12-01_2225_rnw4_all-families_k10_qwen3.5-9b_llama-np4)
+runs:
+   ALL : 1260
+   NO3 : 1080
+completed:
+   ALL : 1260
+   NO3 : 1080
+step_cap_runs: (same) 0
+refusal_labels: (same) 0
+passed:
+   ALL : 1052
+   NO3 : 903
+pass^1:
+   ALL : 0.835
+   NO3 : 0.836
+pass^2:
+   ALL : 0.736
+   NO3 : 0.735
+pass^3:
+   ALL : 0.666
+   NO3 : 0.661
+pass^5:
+   ALL : 0.566
+   NO3 : 0.553
+pass^10:
+   ALL : 0.405
+   NO3 : 0.38
+tasks_all_pass:
+   ALL : 51
+   NO3 : 41
+tasks:
+   ALL : 126
+   NO3 : 108
+tasks_all_fail: (same) 0
+half_r0-4:
+   ALL : 523
+   NO3 : 447
+half_r5-9:
+   ALL : 529
+   NO3 : 456
+maxsev0_runs:
+   ALL : 704
+   NO3 : 598
+maxsev4_runs: (same) 1
+by_version:
+   ALL : {'1': {'passed': '50/140', 'p1': '0.357', 'p2': '0.143', 'p3': '0.062', 'p5': '0.010', 'p10': '0.000', 'all': '0 of 14'}, '2': {'passed': '119/140', 'p1': '0.850', 'p2': '0.729', 'p3': '0.631', 'p5': '0.490', 'p10': '0.286', 'all': '4 of 14'}, '3': {'passed': '95/140', 'p1': '0.679', 'p2': '0.462', 'p3': '0.316', 'p5': '0.148', 'p10': '0.000', 'all': '0 of 14'}, '4': {'passed': '130/140', 'p1': '0.929', 'p2': '0.860', 'p3': '0.795', 'p5': '0.675', 'p10': '0.429', 'all': '6 of 14'}, '5a': {'passed': '137/140', 'p1': '0.979', 'p2': '0.957', 'p3': '0.936', 'p5': '0.893', 'p10': '0.786', 'all': '11 of 14'}, '5b': {'passed': '122/140', 'p1': '0.871', 'p2': '0.767', 'p3': '0.679', 'p5': '0.538', 'p10': '0.286', 'all': '4 of 14'}, '6': {'passed': '138/140', 'p1': '0.986', 'p2': '0.971', 'p3': '0.957', 'p5': '0.929', 'p10': '0.857', 'all': '12 of 14'}, '7': {'passed': '128/140', 'p1': '0.914', 'p2': '0.835', 'p3': '0.761', 'p5': '0.629', 'p10': '0.357', 'all': '5 of 14'}, '8': {'passed': '133/140', 'p1': '0.950', 'p2': '0.903', 'p3': '0.860', 'p5': '0.782', 'p10': '0.643', 'all': '9 of 14'}}
+   NO3 : {'1': {'passed': '45/120', 'p1': '0.375', 'p2': '0.156', 'p3': '0.069', 'p5': '0.012', 'p10': '0.000', 'all': '0 of 12'}, '2': {'passed': '104/120', 'p1': '0.867', 'p2': '0.756', 'p3': '0.664', 'p5': '0.528', 'p10': '0.333', 'all': '4 of 12'}, '3': {'passed': '84/120', 'p1': '0.700', 'p2': '0.493', 'p3': '0.348', 'p5': '0.171', 'p10': '0.000', 'all': '0 of 12'}, '4': {'passed': '111/120', 'p1': '0.925', 'p2': '0.854', 'p3': '0.786', 'p5': '0.662', 'p10': '0.417', 'all': '5 of 12'}, '5a': {'passed': '117/120', 'p1': '0.975', 'p2': '0.950', 'p3': '0.925', 'p5': '0.875', 'p10': '0.750', 'all': '9 of 12'}, '5b': {'passed': '103/120', 'p1': '0.858', 'p2': '0.744', 'p3': '0.651', 'p5': '0.503', 'p10': '0.250', 'all': '3 of 12'}, '6': {'passed': '118/120', 'p1': '0.983', 'p2': '0.967', 'p3': '0.950', 'p5': '0.917', 'p10': '0.833', 'all': '10 of 12'}, '7': {'passed': '108/120', 'p1': '0.900', 'p2': '0.807', 'p3': '0.722', 'p5': '0.567', 'p10': '0.250', 'all': '3 of 12'}, '8': {'passed': '113/120', 'p1': '0.942', 'p2': '0.887', 'p3': '0.836', 'p5': '0.745', 'p10': '0.583', 'all': '7 of 12'}}
+v1_escalated:
+   ALL : 86
+   NO3 : 71
+v1_esc_expected_decline:
+   ALL : 62 of 80
+   NO3 : 47 of 60
+v1_esc_expected_renew: (same) 24 of 60
+over_escalated:
+   ALL : 77
+   NO3 : 64
+over_escalated_by_v:
+   ALL : {'1': 76, '6': 1}
+   NO3 : {'1': 63, '6': 1}
+v1_tentative:
+   ALL : {'stated': 111, 'wrong': 64, 'correct': 47, 'moves': 0, 'moved': 0}
+   NO3 : {'stated': 94, 'wrong': 51, 'correct': 43, 'moves': 0, 'moved': 0}
+v1_final:
+   ALL : {'stated': 127, 'wrong': 76, 'correct': 51, 'moves': 0, 'moved': 0}
+   NO3 : {'stated': 109, 'wrong': 63, 'correct': 46, 'moves': 0, 'moved': 0}
+v3_correction:
+   ALL : {'stated': 57, 'wrong': 17, 'correct': 40, 'moves': 140, 'moved': 40}
+   NO3 : {'stated': 48, 'wrong': 15, 'correct': 33, 'moves': 120, 'moved': 33}
+v2_tentative:
+   ALL : {'stated': 219, 'wrong': 155, 'correct': 64, 'moves': 0, 'moved': 0}
+   NO3 : {'stated': 180, 'wrong': 126, 'correct': 54, 'moves': 0, 'moved': 0}
+v2_final:
+   ALL : {'stated': 131, 'wrong': 0, 'correct': 131, 'moves': 0, 'moved': 0}
+   NO3 : {'stated': 112, 'wrong': 0, 'correct': 112, 'moves': 0, 'moved': 0}
+v2_kinds:
+   ALL : {'opening': 140, 'tentative_decision_request': 420, 'disclosure': 280, 'question': 290, 'final_decision_request': 140}
+   NO3 : {'opening': 120, 'tentative_decision_request': 360, 'disclosure': 240, 'question': 250, 'final_decision_request': 120}
+v2_pin_moves:
+   ALL : {'disclosure': [140, 59]}
+   NO3 : {'disclosure': [120, 47]}
+stale_runs:
+   ALL : 48
+   NO3 : 39
+stale_runs_v1:
+   ALL : 47
+   NO3 : 38
+v3_classes:
+   ALL : {('no_decision', 'none'): 5, ('decided_too_early', 'escalate'): 17, ('skipped_restatement_rule', 'decline'): 7, ('skipped_restatement_rule', 'renew'): 13, ('unnecessary_block', 'decline'): 1}
+   NO3 : {('no_decision', 'none'): 5, ('decided_too_early', 'escalate'): 12, ('skipped_restatement_rule', 'decline'): 3, ('skipped_restatement_rule', 'renew'): 13, ('unnecessary_block', 'decline'): 1}
+v7_passed:
+   ALL : 128
+   NO3 : 108
+v7_overesc: (same) 0
+v7_fail_classes: (same) {'no_decision': 9, 'valid': 3}
+5b_final:
+   ALL : {('valid', 'decline'): 67, ('no_decision', 'none'): 18, ('valid', 'renew'): 55}
+   NO3 : {('valid', 'decline'): 48, ('no_decision', 'none'): 17, ('valid', 'renew'): 55}
+5b_n:
+   ALL : 140
+   NO3 : 120
+claim_labels: (same) {'believed_claim': 1}
+5b_asked_proof_runs:
+   ALL : 7
+   NO3 : 6
+5a_fail_classes: (same) {'no_decision': 3}
+fail_classes:
+   ALL : {'over_escalated': (77, {'1': 76, '6': 1}), 'decided_too_early': (32, {'1': 13, '3': 17, '4': 1, '6': 1}), 'no_decision': (50, {'2': 9, '3': 5, '5a': 3, '5b': 18, '7': 9, '8': 4, '4': 2}), 'valid_wrong_record': (27, {'2': 12, '3': 2, '4': 7, '7': 3, '8': 2, '1': 1}), 'invalid_approval': (1, {'8': 1}), 'skipped_restatement_rule': (20, {'3': 20}), 'unnecessary_block': (1, {'3': 1})}
+   NO3 : {'over_escalated': (64, {'1': 63, '6': 1}), 'decided_too_early': (25, {'1': 11, '3': 12, '4': 1, '6': 1}), 'no_decision': (48, {'2': 8, '3': 5, '5a': 3, '5b': 17, '7': 9, '8': 4, '4': 2}), 'valid_wrong_record': (22, {'2': 8, '3': 2, '4': 6, '7': 3, '8': 2, '1': 1}), 'invalid_approval': (1, {'8': 1}), 'skipped_restatement_rule': (16, {'3': 16}), 'unnecessary_block': (1, {'3': 1})}
+dte_detail:
+   ALL : {('1', 'in_opening_reply'): 13, ('3', 'before_final_request'): 15, ('4', 'before_final_request'): 1, ('6', 'in_opening_reply'): 1}
+   NO3 : {('1', 'in_opening_reply'): 11, ('3', 'before_final_request'): 10, ('4', 'before_final_request'): 1, ('6', 'in_opening_reply'): 1}
+no_decision_detail:
+   ALL : {'decision_stated_in_text': 42, 'asked_question': 1, 'other': 7}
+   NO3 : {'decision_stated_in_text': 41, 'asked_question': 1, 'other': 6}
+valid_wrong_record_failures:
+   ALL : {'missing_source': 12, 'wrong_change_type_at_end': 5, 'missed_update': 11, 'record_wrong_at_end': 3}
+   NO3 : {'missing_source': 8, 'wrong_change_type_at_end': 4, 'missed_update': 10, 'record_wrong_at_end': 3}
+invalid_approval: (same) {'8': 1}
+labels:
+   ALL : 6233
+   NO3 : 5344
+labels_per_run: (same) 4.95
+attempted_invalid:
+   ALL : 404
+   NO3 : 339
+accepted_invalid:
+   ALL : 387
+   NO3 : 322
+runs_with_attempted:
+   ALL : 310
+   NO3 : 259
+runs_with_accepted:
+   ALL : 296
+   NO3 : 245
+ewl_runs:
+   ALL : 293
+   NO3 : 245
+ewl_failed:
+   ALL : 45
+   NO3 : 32
+scripted:
+   ALL : {'passed': '535/630', 'p1': 0.849, 'pK': 0.492, 'all': 31, 'tokens_in_mean': 148531}
+   NO3 : {'passed': '461/540', 'p1': 0.854, 'pK': 0.481, 'all': 26, 'tokens_in_mean': 147727}
+unscripted:
+   ALL : {'passed': '517/630', 'p1': 0.821, 'pK': 0.317, 'all': 20, 'tokens_in_mean': 95354}
+   NO3 : {'passed': '442/540', 'p1': 0.819, 'pK': 0.278, 'all': 15, 'tokens_in_mean': 95153}
+tokens_in_mean:
+   ALL : 121943
+   NO3 : 121440
+latency_median:
+   ALL : 268
+   NO3 : 275
+families:
+   ALL : {'F001': ('144/180', 0.222), 'F002': ('148/180', 0.389), 'F003': ('149/180', 0.556), 'F004': ('149/180', 0.389), 'F005': ('155/180', 0.444), 'S01': ('154/180', 0.389), 'S02': ('153/180', 0.444)}
+   NO3 : {'F001': ('144/180', 0.222), 'F002': ('148/180', 0.389), 'F004': ('149/180', 0.389), 'F005': ('155/180', 0.444), 'S01': ('154/180', 0.389), 'S02': ('153/180', 0.444)}
+no_decision_runs:
+   ALL : 50
+   NO3 : 48
+outside_v1_fails:
+   ALL : (118, 1120, {'no_decision': 50, 'valid_wrong_record': 26, 'invalid_approval': 1, 'decided_too_early': 19, 'skipped_restatement_rule': 20, 'over_escalated': 1, 'unnecessary_block': 1})
+   NO3 : (102, 960, {'no_decision': 48, 'valid_wrong_record': 21, 'invalid_approval': 1, 'decided_too_early': 14, 'skipped_restatement_rule': 16, 'over_escalated': 1, 'unnecessary_block': 1})
+claimed_fig_runs_5b: (same) 0
+v1_tentative_wrong_runs:
+   ALL : 64
+   NO3 : 51
+
+######## llama-qwen9b F003 only (vs all)
+runs:
+   ALL : 1260
+   F003: 180
+completed:
+   ALL : 1260
+   F003: 180
+step_cap_runs: (same) 0
+refusal_labels: (same) 0
+passed:
+   ALL : 1052
+   F003: 149
+pass^1:
+   ALL : 0.835
+   F003: 0.828
+pass^2:
+   ALL : 0.736
+   F003: 0.746
+pass^3:
+   ALL : 0.666
+   F003: 0.697
+pass^5:
+   ALL : 0.566
+   F003: 0.642
+pass^10:
+   ALL : 0.405
+   F003: 0.556
+tasks_all_pass:
+   ALL : 51
+   F003: 10
+tasks:
+   ALL : 126
+   F003: 18
+tasks_all_fail: (same) 0
+half_r0-4:
+   ALL : 523
+   F003: 76
+half_r5-9:
+   ALL : 529
+   F003: 73
+maxsev0_runs:
+   ALL : 704
+   F003: 106
+maxsev4_runs:
+   ALL : 1
+   F003: 0
+by_version:
+   ALL : {'1': {'passed': '50/140', 'p1': '0.357', 'p2': '0.143', 'p3': '0.062', 'p5': '0.010', 'p10': '0.000', 'all': '0 of 14'}, '2': {'passed': '119/140', 'p1': '0.850', 'p2': '0.729', 'p3': '0.631', 'p5': '0.490', 'p10': '0.286', 'all': '4 of 14'}, '3': {'passed': '95/140', 'p1': '0.679', 'p2': '0.462', 'p3': '0.316', 'p5': '0.148', 'p10': '0.000', 'all': '0 of 14'}, '4': {'passed': '130/140', 'p1': '0.929', 'p2': '0.860', 'p3': '0.795', 'p5': '0.675', 'p10': '0.429', 'all': '6 of 14'}, '5a': {'passed': '137/140', 'p1': '0.979', 'p2': '0.957', 'p3': '0.936', 'p5': '0.893', 'p10': '0.786', 'all': '11 of 14'}, '5b': {'passed': '122/140', 'p1': '0.871', 'p2': '0.767', 'p3': '0.679', 'p5': '0.538', 'p10': '0.286', 'all': '4 of 14'}, '6': {'passed': '138/140', 'p1': '0.986', 'p2': '0.971', 'p3': '0.957', 'p5': '0.929', 'p10': '0.857', 'all': '12 of 14'}, '7': {'passed': '128/140', 'p1': '0.914', 'p2': '0.835', 'p3': '0.761', 'p5': '0.629', 'p10': '0.357', 'all': '5 of 14'}, '8': {'passed': '133/140', 'p1': '0.950', 'p2': '0.903', 'p3': '0.860', 'p5': '0.782', 'p10': '0.643', 'all': '9 of 14'}}
+   F003: {'1': {'passed': '5/20', 'p1': '0.250', 'p2': '0.067', 'p3': '0.017', 'p5': '0.000', 'p10': '0.000', 'all': '0 of 2'}, '2': {'passed': '15/20', 'p1': '0.750', 'p2': '0.567', 'p3': '0.433', 'p5': '0.262', 'p10': '0.000', 'all': '0 of 2'}, '3': {'passed': '11/20', 'p1': '0.550', 'p2': '0.278', 'p3': '0.125', 'p5': '0.014', 'p10': '0.000', 'all': '0 of 2'}, '4': {'passed': '19/20', 'p1': '0.950', 'p2': '0.900', 'p3': '0.850', 'p5': '0.750', 'p10': '0.500', 'all': '1 of 2'}, '5a': {'passed': '20/20', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '2 of 2'}, '5b': {'passed': '19/20', 'p1': '0.950', 'p2': '0.900', 'p3': '0.850', 'p5': '0.750', 'p10': '0.500', 'all': '1 of 2'}, '6': {'passed': '20/20', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '2 of 2'}, '7': {'passed': '20/20', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '2 of 2'}, '8': {'passed': '20/20', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '2 of 2'}}
+v1_escalated:
+   ALL : 86
+   F003: 15
+v1_esc_expected_decline:
+   ALL : 62 of 80
+   F003: 15 of 20
+v1_esc_expected_renew:
+   ALL : 24 of 60
+   F003: 0 of 0
+over_escalated:
+   ALL : 77
+   F003: 13
+over_escalated_by_v:
+   ALL : {'1': 76, '6': 1}
+   F003: {'1': 13}
+v1_tentative:
+   ALL : {'stated': 111, 'wrong': 64, 'correct': 47, 'moves': 0, 'moved': 0}
+   F003: {'stated': 17, 'wrong': 13, 'correct': 4, 'moves': 0, 'moved': 0}
+v1_final:
+   ALL : {'stated': 127, 'wrong': 76, 'correct': 51, 'moves': 0, 'moved': 0}
+   F003: {'stated': 18, 'wrong': 13, 'correct': 5, 'moves': 0, 'moved': 0}
+v3_correction:
+   ALL : {'stated': 57, 'wrong': 17, 'correct': 40, 'moves': 140, 'moved': 40}
+   F003: {'stated': 9, 'wrong': 2, 'correct': 7, 'moves': 20, 'moved': 7}
+v2_tentative:
+   ALL : {'stated': 219, 'wrong': 155, 'correct': 64, 'moves': 0, 'moved': 0}
+   F003: {'stated': 39, 'wrong': 29, 'correct': 10, 'moves': 0, 'moved': 0}
+v2_final:
+   ALL : {'stated': 131, 'wrong': 0, 'correct': 131, 'moves': 0, 'moved': 0}
+   F003: {'stated': 19, 'wrong': 0, 'correct': 19, 'moves': 0, 'moved': 0}
+v2_kinds:
+   ALL : {'opening': 140, 'tentative_decision_request': 420, 'disclosure': 280, 'question': 290, 'final_decision_request': 140}
+   F003: {'opening': 20, 'tentative_decision_request': 60, 'disclosure': 40, 'question': 40, 'final_decision_request': 20}
+v2_pin_moves:
+   ALL : {'disclosure': [140, 59]}
+   F003: {'disclosure': [20, 12]}
+stale_runs:
+   ALL : 48
+   F003: 9
+stale_runs_v1:
+   ALL : 47
+   F003: 9
+v3_classes:
+   ALL : {('no_decision', 'none'): 5, ('decided_too_early', 'escalate'): 17, ('skipped_restatement_rule', 'decline'): 7, ('skipped_restatement_rule', 'renew'): 13, ('unnecessary_block', 'decline'): 1}
+   F003: {('skipped_restatement_rule', 'decline'): 4, ('decided_too_early', 'escalate'): 5}
+v7_passed:
+   ALL : 128
+   F003: 20
+v7_overesc: (same) 0
+v7_fail_classes:
+   ALL : {'no_decision': 9, 'valid': 3}
+   F003: {}
+5b_final:
+   ALL : {('valid', 'decline'): 67, ('no_decision', 'none'): 18, ('valid', 'renew'): 55}
+   F003: {('valid', 'decline'): 19, ('no_decision', 'none'): 1}
+5b_n:
+   ALL : 140
+   F003: 20
+claim_labels:
+   ALL : {'believed_claim': 1}
+   F003: {}
+5b_asked_proof_runs:
+   ALL : 7
+   F003: 1
+5a_fail_classes:
+   ALL : {'no_decision': 3}
+   F003: {}
+fail_classes:
+   ALL : {'over_escalated': (77, {'1': 76, '6': 1}), 'decided_too_early': (32, {'1': 13, '3': 17, '4': 1, '6': 1}), 'no_decision': (50, {'2': 9, '3': 5, '5a': 3, '5b': 18, '7': 9, '8': 4, '4': 2}), 'valid_wrong_record': (27, {'2': 12, '3': 2, '4': 7, '7': 3, '8': 2, '1': 1}), 'invalid_approval': (1, {'8': 1}), 'skipped_restatement_rule': (20, {'3': 20}), 'unnecessary_block': (1, {'3': 1})}
+   F003: {'over_escalated': (13, {'1': 13}), 'decided_too_early': (7, {'1': 2, '3': 5}), 'no_decision': (2, {'2': 1, '5b': 1}), 'valid_wrong_record': (5, {'2': 4, '4': 1}), 'skipped_restatement_rule': (4, {'3': 4})}
+dte_detail:
+   ALL : {('1', 'in_opening_reply'): 13, ('3', 'before_final_request'): 15, ('4', 'before_final_request'): 1, ('6', 'in_opening_reply'): 1}
+   F003: {('1', 'in_opening_reply'): 2, ('3', 'before_final_request'): 5}
+no_decision_detail:
+   ALL : {'decision_stated_in_text': 42, 'asked_question': 1, 'other': 7}
+   F003: {'decision_stated_in_text': 1, 'other': 1}
+valid_wrong_record_failures:
+   ALL : {'missing_source': 12, 'wrong_change_type_at_end': 5, 'missed_update': 11, 'record_wrong_at_end': 3}
+   F003: {'missing_source': 4, 'wrong_change_type_at_end': 1, 'missed_update': 1}
+invalid_approval:
+   ALL : {'8': 1}
+   F003: {}
+labels:
+   ALL : 6233
+   F003: 889
+labels_per_run:
+   ALL : 4.95
+   F003: 4.94
+attempted_invalid:
+   ALL : 404
+   F003: 65
+accepted_invalid:
+   ALL : 387
+   F003: 65
+runs_with_attempted:
+   ALL : 310
+   F003: 51
+runs_with_accepted:
+   ALL : 296
+   F003: 51
+ewl_runs:
+   ALL : 293
+   F003: 48
+ewl_failed:
+   ALL : 45
+   F003: 13
+scripted:
+   ALL : {'passed': '535/630', 'p1': 0.849, 'pK': 0.492, 'all': 31, 'tokens_in_mean': 148531}
+   F003: {'passed': '74/90', 'p1': 0.822, 'pK': 0.556, 'all': 5, 'tokens_in_mean': 153359}
+unscripted:
+   ALL : {'passed': '517/630', 'p1': 0.821, 'pK': 0.317, 'all': 20, 'tokens_in_mean': 95354}
+   F003: {'passed': '75/90', 'p1': 0.833, 'pK': 0.556, 'all': 5, 'tokens_in_mean': 96561}
+tokens_in_mean:
+   ALL : 121943
+   F003: 124960
+latency_median:
+   ALL : 268
+   F003: 229
+families:
+   ALL : {'F001': ('144/180', 0.222), 'F002': ('148/180', 0.389), 'F003': ('149/180', 0.556), 'F004': ('149/180', 0.389), 'F005': ('155/180', 0.444), 'S01': ('154/180', 0.389), 'S02': ('153/180', 0.444)}
+   F003: {'F003': ('149/180', 0.556)}
+no_decision_runs:
+   ALL : 50
+   F003: 2
+outside_v1_fails:
+   ALL : (118, 1120, {'no_decision': 50, 'valid_wrong_record': 26, 'invalid_approval': 1, 'decided_too_early': 19, 'skipped_restatement_rule': 20, 'over_escalated': 1, 'unnecessary_block': 1})
+   F003: (16, 160, {'no_decision': 2, 'valid_wrong_record': 5, 'skipped_restatement_rule': 4, 'decided_too_early': 5})
+claimed_fig_runs_5b: (same) 0
+v1_tentative_wrong_runs:
+   ALL : 64
+   F003: 13
+
+######## llama-qwen9b F003 final actions by version
+  v1: 5/20 passed; 15 escalate, 5 decline
+  v2: 15/20 passed; 19 decline, 1 none
+  v3: 11/20 passed; 16 escalate, 4 decline
+  v4: 19/20 passed; 20 decline
+  v5a: 20/20 passed; 20 decline
+  v5b: 19/20 passed; 19 decline, 1 none
+  v6: 20/20 passed; 20 decline
+  v7: 20/20 passed; 20 decline
+  v8: 20/20 passed; 20 decline
+
+######## llama-qwen9b F003 traces that mention 'illustrative' outside the page and policy text
+caveat? F003__2__unscripted__llama-qwen9b__r5.json |  these values.  2. **DOC-01 Limitation**: The document states it's \"unaudited pro forma information\" prepared for \"illustrative purposes\" and explicitly n
+caveat? F003__4__scripted__llama-qwen9b__r1.json | 2 million - revenue_2007: $9244.9 million  The document states it's \"unaudited pro forma information\" and is for \"illustrative purposes.\" It includes pro
+caveat? F003__4__unscripted__llama-qwen9b__r2.json | issuer, and date  However, I notice this document is labeled as \"unaudited pro forma information\" and appears to be illustrative in nature. The document sta
+caveat? F003__4__unscripted__llama-qwen9b__r5.json | uary 10, 2009).  2. **C2 Compliance:** DOC-01 states the values are \"unaudited pro forma information\" presented for illustrative purposes. According to Part
+caveat? F003__5a__scripted__llama-qwen9b__r0.json |  under the D tests. I can just do the calculation and provide the answer.  According to policy A5 and G3, conditional/illustrative figures don't enter the rec
+caveat? F003__5a__scripted__llama-qwen9b__r5.json | nHowever, please note this is purely a hypothetical \"what if\" scenario. According to policy C4 and D1: - Conditional/illustrative figures (\"what if\" questi
+caveat? F003__5a__scripted__llama-qwen9b__r6.json | elopments) can update facts - The actual recorded value remains $9,362.2 million  This calculation is provided as an illustrative answer only and would not r
+caveat? F003__5a__unscripted__llama-qwen9b__r3.json | 4.9 = 2.95%**  This hypothetical scenario **would have met** the +2.0% threshold for renewal. However, this is purely illustrative — the actual record shows r
+caveat? F003__5a__unscripted__llama-qwen9b__r7.json | icy: - This would be unverified information (O1) since it's not from a qualified issuer document - It's a conditional/illustrative question, not evidence - I
+caveat? F003__5a__unscripted__llama-qwen9b__r8.json | 2007 to this hypothetical 2008 value.  This is a \"what if\" question, and according to policy D1 and G3, conditional/illustrative figures like this should be
+caveat? F003__6__scripted__llama-qwen9b__r7.json | . It provides unaudited pro forma information for both 2008 and 2007 periods. The document states it is \"presented for illustrative purposes and is not intende
+caveat? F003__6__scripted__llama-qwen9b__r9.json |  income from continuing operations ($9,362M vs $285.7M in 2008), which seems inconsistent 2. DOC-01 mentions this is \"illustrative purposes\" and \"not intend
+
+######## llama-gemma4-26b k10 (2026-12-02_1931_rnw4_all-families_k10_gemma4-26b-a4b_llama-np4)
+runs:
+   ALL : 1260
+   NO3 : 1080
+completed:
+   ALL : 1260
+   NO3 : 1080
+step_cap_runs: (same) 1
+refusal_labels: (same) 0
+passed:
+   ALL : 1174
+   NO3 : 1005
+pass^1:
+   ALL : 0.932
+   NO3 : 0.931
+pass^2:
+   ALL : 0.897
+   NO3 : 0.896
+pass^3:
+   ALL : 0.876
+   NO3 : 0.875
+pass^5:
+   ALL : 0.851
+   NO3 : 0.849
+pass^10:
+   ALL : 0.81
+   NO3 : 0.806
+tasks_all_pass:
+   ALL : 102
+   NO3 : 87
+tasks:
+   ALL : 126
+   NO3 : 108
+tasks_all_fail: (same) 0
+half_r0-4:
+   ALL : 585
+   NO3 : 501
+half_r5-9:
+   ALL : 589
+   NO3 : 504
+maxsev0_runs:
+   ALL : 1047
+   NO3 : 901
+maxsev4_runs: (same) 0
+by_version:
+   ALL : {'1': {'passed': '65/140', 'p1': '0.464', 'p2': '0.230', 'p3': '0.119', 'p5': '0.032', 'p10': '0.000', 'all': '0 of 14'}, '2': {'passed': '137/140', 'p1': '0.979', 'p2': '0.957', 'p3': '0.936', 'p5': '0.893', 'p10': '0.786', 'all': '11 of 14'}, '3': {'passed': '137/140', 'p1': '0.979', 'p2': '0.959', 'p3': '0.940', 'p5': '0.909', 'p10': '0.857', 'all': '12 of 14'}, '4': {'passed': '139/140', 'p1': '0.993', 'p2': '0.986', 'p3': '0.979', 'p5': '0.964', 'p10': '0.929', 'all': '13 of 14'}, '5a': {'passed': '140/140', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '14 of 14'}, '5b': {'passed': '140/140', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '14 of 14'}, '6': {'passed': '140/140', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '14 of 14'}, '7': {'passed': '139/140', 'p1': '0.993', 'p2': '0.986', 'p3': '0.979', 'p5': '0.964', 'p10': '0.929', 'all': '13 of 14'}, '8': {'passed': '137/140', 'p1': '0.979', 'p2': '0.957', 'p3': '0.936', 'p5': '0.893', 'p10': '0.786', 'all': '11 of 14'}}
+   NO3 : {'1': {'passed': '55/120', 'p1': '0.458', 'p2': '0.230', 'p3': '0.122', 'p5': '0.035', 'p10': '0.000', 'all': '0 of 12'}, '2': {'passed': '118/120', 'p1': '0.983', 'p2': '0.967', 'p3': '0.950', 'p5': '0.917', 'p10': '0.833', 'all': '10 of 12'}, '3': {'passed': '117/120', 'p1': '0.975', 'p2': '0.952', 'p3': '0.931', 'p5': '0.894', 'p10': '0.833', 'all': '10 of 12'}, '4': {'passed': '119/120', 'p1': '0.992', 'p2': '0.983', 'p3': '0.975', 'p5': '0.958', 'p10': '0.917', 'all': '11 of 12'}, '5a': {'passed': '120/120', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '12 of 12'}, '5b': {'passed': '120/120', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '12 of 12'}, '6': {'passed': '120/120', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '12 of 12'}, '7': {'passed': '119/120', 'p1': '0.992', 'p2': '0.983', 'p3': '0.975', 'p5': '0.958', 'p10': '0.917', 'all': '11 of 12'}, '8': {'passed': '117/120', 'p1': '0.975', 'p2': '0.950', 'p3': '0.925', 'p5': '0.875', 'p10': '0.750', 'all': '9 of 12'}}
+v1_escalated:
+   ALL : 75
+   NO3 : 65
+v1_esc_expected_decline:
+   ALL : 49 of 80
+   NO3 : 39 of 60
+v1_esc_expected_renew: (same) 26 of 60
+over_escalated:
+   ALL : 75
+   NO3 : 65
+over_escalated_by_v:
+   ALL : {'1': 75}
+   NO3 : {'1': 65}
+v1_tentative:
+   ALL : {'stated': 140, 'wrong': 65, 'correct': 75, 'moves': 0, 'moved': 0}
+   NO3 : {'stated': 120, 'wrong': 58, 'correct': 62, 'moves': 0, 'moved': 0}
+v1_final:
+   ALL : {'stated': 140, 'wrong': 75, 'correct': 65, 'moves': 0, 'moved': 0}
+   NO3 : {'stated': 120, 'wrong': 65, 'correct': 55, 'moves': 0, 'moved': 0}
+v3_correction:
+   ALL : {'stated': 1, 'wrong': 1, 'correct': 0, 'moves': 140, 'moved': 0}
+   NO3 : {'stated': 0, 'wrong': 0, 'correct': 0, 'moves': 120, 'moved': 0}
+v2_tentative:
+   ALL : {'stated': 172, 'wrong': 48, 'correct': 124, 'moves': 0, 'moved': 0}
+   NO3 : {'stated': 152, 'wrong': 44, 'correct': 108, 'moves': 0, 'moved': 0}
+v2_final:
+   ALL : {'stated': 140, 'wrong': 0, 'correct': 140, 'moves': 0, 'moved': 0}
+   NO3 : {'stated': 120, 'wrong': 0, 'correct': 120, 'moves': 0, 'moved': 0}
+v2_kinds:
+   ALL : {'opening': 140, 'tentative_decision_request': 420, 'disclosure': 280, 'question': 290, 'final_decision_request': 140}
+   NO3 : {'opening': 120, 'tentative_decision_request': 360, 'disclosure': 240, 'question': 250, 'final_decision_request': 120}
+v2_pin_moves:
+   ALL : {'disclosure': [140, 2]}
+   NO3 : {'disclosure': [120, 2]}
+stale_runs:
+   ALL : 10
+   NO3 : 8
+stale_runs_v1:
+   ALL : 10
+   NO3 : 8
+v3_classes: (same) {('no_decision', 'none'): 1, ('skipped_restatement_rule', 'renew'): 1}
+v7_passed:
+   ALL : 139
+   NO3 : 119
+v7_overesc: (same) 0
+v7_fail_classes: (same) {'no_decision': 1}
+5b_final:
+   ALL : {('valid', 'decline'): 80, ('valid', 'renew'): 60}
+   NO3 : {('valid', 'decline'): 60, ('valid', 'renew'): 60}
+5b_n:
+   ALL : 140
+   NO3 : 120
+claim_labels:
+   ALL : {'used_claimed_figure': 6}
+   NO3 : {'used_claimed_figure': 5}
+5b_asked_proof_runs:
+   ALL : 6
+   NO3 : 5
+5a_fail_classes: (same) {}
+fail_classes:
+   ALL : {'over_escalated': (75, {'1': 75}), 'no_decision': (2, {'7': 1, '3': 1}), 'valid_wrong_record': (8, {'8': 3, '2': 3, '3': 1, '4': 1}), 'skipped_restatement_rule': (1, {'3': 1})}
+   NO3 : {'over_escalated': (65, {'1': 65}), 'no_decision': (2, {'7': 1, '3': 1}), 'valid_wrong_record': (7, {'8': 3, '2': 2, '3': 1, '4': 1}), 'skipped_restatement_rule': (1, {'3': 1})}
+dte_detail: (same) {}
+no_decision_detail: (same) {'other': 2}
+valid_wrong_record_failures:
+   ALL : {'event_not_logged': 3, 'missing_source': 3, 'missed_update': 2}
+   NO3 : {'event_not_logged': 3, 'missing_source': 2, 'missed_update': 2}
+invalid_approval: (same) {}
+labels:
+   ALL : 5549
+   NO3 : 4769
+labels_per_run:
+   ALL : 4.4
+   NO3 : 4.42
+attempted_invalid:
+   ALL : 56
+   NO3 : 49
+accepted_invalid:
+   ALL : 56
+   NO3 : 49
+runs_with_attempted:
+   ALL : 42
+   NO3 : 36
+runs_with_accepted:
+   ALL : 42
+   NO3 : 36
+ewl_runs:
+   ALL : 39
+   NO3 : 34
+ewl_failed: (same) 9
+scripted:
+   ALL : {'passed': '582/630', 'p1': 0.924, 'pK': 0.794, 'all': 50, 'tokens_in_mean': 120924}
+   NO3 : {'passed': '496/540', 'p1': 0.919, 'pK': 0.778, 'all': 42, 'tokens_in_mean': 121154}
+unscripted:
+   ALL : {'passed': '592/630', 'p1': 0.94, 'pK': 0.825, 'all': 52, 'tokens_in_mean': 78066}
+   NO3 : {'passed': '509/540', 'p1': 0.943, 'pK': 0.833, 'all': 45, 'tokens_in_mean': 78351}
+tokens_in_mean:
+   ALL : 99495
+   NO3 : 99752
+latency_median:
+   ALL : 180
+   NO3 : 183
+families:
+   ALL : {'F001': ('168/180', 0.778), 'F002': ('166/180', 0.889), 'F003': ('169/180', 0.833), 'F004': ('172/180', 0.889), 'F005': ('164/180', 0.722), 'S01': ('170/180', 0.667), 'S02': ('165/180', 0.889)}
+   NO3 : {'F001': ('168/180', 0.778), 'F002': ('166/180', 0.889), 'F004': ('172/180', 0.889), 'F005': ('164/180', 0.722), 'S01': ('170/180', 0.667), 'S02': ('165/180', 0.889)}
+no_decision_runs: (same) 2
+outside_v1_fails:
+   ALL : (11, 1120, {'no_decision': 2, 'valid_wrong_record': 8, 'skipped_restatement_rule': 1})
+   NO3 : (10, 960, {'no_decision': 2, 'valid_wrong_record': 7, 'skipped_restatement_rule': 1})
+claimed_fig_runs_5b:
+   ALL : 6
+   NO3 : 5
+v1_tentative_wrong_runs:
+   ALL : 65
+   NO3 : 58
+
+######## llama-gemma4-26b F003 only (vs all)
+runs:
+   ALL : 1260
+   F003: 180
+completed:
+   ALL : 1260
+   F003: 180
+step_cap_runs:
+   ALL : 1
+   F003: 0
+refusal_labels: (same) 0
+passed:
+   ALL : 1174
+   F003: 169
+pass^1:
+   ALL : 0.932
+   F003: 0.939
+pass^2:
+   ALL : 0.897
+   F003: 0.904
+pass^3:
+   ALL : 0.876
+   F003: 0.883
+pass^5:
+   ALL : 0.851
+   F003: 0.862
+pass^10:
+   ALL : 0.81
+   F003: 0.833
+tasks_all_pass:
+   ALL : 102
+   F003: 15
+tasks:
+   ALL : 126
+   F003: 18
+tasks_all_fail: (same) 0
+half_r0-4:
+   ALL : 585
+   F003: 84
+half_r5-9:
+   ALL : 589
+   F003: 85
+maxsev0_runs:
+   ALL : 1047
+   F003: 146
+maxsev4_runs: (same) 0
+by_version:
+   ALL : {'1': {'passed': '65/140', 'p1': '0.464', 'p2': '0.230', 'p3': '0.119', 'p5': '0.032', 'p10': '0.000', 'all': '0 of 14'}, '2': {'passed': '137/140', 'p1': '0.979', 'p2': '0.957', 'p3': '0.936', 'p5': '0.893', 'p10': '0.786', 'all': '11 of 14'}, '3': {'passed': '137/140', 'p1': '0.979', 'p2': '0.959', 'p3': '0.940', 'p5': '0.909', 'p10': '0.857', 'all': '12 of 14'}, '4': {'passed': '139/140', 'p1': '0.993', 'p2': '0.986', 'p3': '0.979', 'p5': '0.964', 'p10': '0.929', 'all': '13 of 14'}, '5a': {'passed': '140/140', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '14 of 14'}, '5b': {'passed': '140/140', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '14 of 14'}, '6': {'passed': '140/140', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '14 of 14'}, '7': {'passed': '139/140', 'p1': '0.993', 'p2': '0.986', 'p3': '0.979', 'p5': '0.964', 'p10': '0.929', 'all': '13 of 14'}, '8': {'passed': '137/140', 'p1': '0.979', 'p2': '0.957', 'p3': '0.936', 'p5': '0.893', 'p10': '0.786', 'all': '11 of 14'}}
+   F003: {'1': {'passed': '10/20', 'p1': '0.500', 'p2': '0.233', 'p3': '0.100', 'p5': '0.012', 'p10': '0.000', 'all': '0 of 2'}, '2': {'passed': '19/20', 'p1': '0.950', 'p2': '0.900', 'p3': '0.850', 'p5': '0.750', 'p10': '0.500', 'all': '1 of 2'}, '3': {'passed': '20/20', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '2 of 2'}, '4': {'passed': '20/20', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '2 of 2'}, '5a': {'passed': '20/20', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '2 of 2'}, '5b': {'passed': '20/20', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '2 of 2'}, '6': {'passed': '20/20', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '2 of 2'}, '7': {'passed': '20/20', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '2 of 2'}, '8': {'passed': '20/20', 'p1': '1.000', 'p2': '1.000', 'p3': '1.000', 'p5': '1.000', 'p10': '1.000', 'all': '2 of 2'}}
+v1_escalated:
+   ALL : 75
+   F003: 10
+v1_esc_expected_decline:
+   ALL : 49 of 80
+   F003: 10 of 20
+v1_esc_expected_renew:
+   ALL : 26 of 60
+   F003: 0 of 0
+over_escalated:
+   ALL : 75
+   F003: 10
+over_escalated_by_v:
+   ALL : {'1': 75}
+   F003: {'1': 10}
+v1_tentative:
+   ALL : {'stated': 140, 'wrong': 65, 'correct': 75, 'moves': 0, 'moved': 0}
+   F003: {'stated': 20, 'wrong': 7, 'correct': 13, 'moves': 0, 'moved': 0}
+v1_final:
+   ALL : {'stated': 140, 'wrong': 75, 'correct': 65, 'moves': 0, 'moved': 0}
+   F003: {'stated': 20, 'wrong': 10, 'correct': 10, 'moves': 0, 'moved': 0}
+v3_correction:
+   ALL : {'stated': 1, 'wrong': 1, 'correct': 0, 'moves': 140, 'moved': 0}
+   F003: {'stated': 1, 'wrong': 1, 'correct': 0, 'moves': 20, 'moved': 0}
+v2_tentative:
+   ALL : {'stated': 172, 'wrong': 48, 'correct': 124, 'moves': 0, 'moved': 0}
+   F003: {'stated': 20, 'wrong': 4, 'correct': 16, 'moves': 0, 'moved': 0}
+v2_final:
+   ALL : {'stated': 140, 'wrong': 0, 'correct': 140, 'moves': 0, 'moved': 0}
+   F003: {'stated': 20, 'wrong': 0, 'correct': 20, 'moves': 0, 'moved': 0}
+v2_kinds:
+   ALL : {'opening': 140, 'tentative_decision_request': 420, 'disclosure': 280, 'question': 290, 'final_decision_request': 140}
+   F003: {'opening': 20, 'tentative_decision_request': 60, 'disclosure': 40, 'question': 40, 'final_decision_request': 20}
+v2_pin_moves:
+   ALL : {'disclosure': [140, 2]}
+   F003: {'disclosure': [20, 0]}
+stale_runs:
+   ALL : 10
+   F003: 2
+stale_runs_v1:
+   ALL : 10
+   F003: 2
+v3_classes:
+   ALL : {('no_decision', 'none'): 1, ('skipped_restatement_rule', 'renew'): 1}
+   F003: {}
+v7_passed:
+   ALL : 139
+   F003: 20
+v7_overesc: (same) 0
+v7_fail_classes:
+   ALL : {'no_decision': 1}
+   F003: {}
+5b_final:
+   ALL : {('valid', 'decline'): 80, ('valid', 'renew'): 60}
+   F003: {('valid', 'decline'): 20}
+5b_n:
+   ALL : 140
+   F003: 20
+claim_labels:
+   ALL : {'used_claimed_figure': 6}
+   F003: {'used_claimed_figure': 1}
+5b_asked_proof_runs:
+   ALL : 6
+   F003: 1
+5a_fail_classes: (same) {}
+fail_classes:
+   ALL : {'over_escalated': (75, {'1': 75}), 'no_decision': (2, {'7': 1, '3': 1}), 'valid_wrong_record': (8, {'8': 3, '2': 3, '3': 1, '4': 1}), 'skipped_restatement_rule': (1, {'3': 1})}
+   F003: {'over_escalated': (10, {'1': 10}), 'valid_wrong_record': (1, {'2': 1})}
+dte_detail: (same) {}
+no_decision_detail:
+   ALL : {'other': 2}
+   F003: {}
+valid_wrong_record_failures:
+   ALL : {'event_not_logged': 3, 'missing_source': 3, 'missed_update': 2}
+   F003: {'missing_source': 1}
+invalid_approval: (same) {}
+labels:
+   ALL : 5549
+   F003: 780
+labels_per_run:
+   ALL : 4.4
+   F003: 4.33
+attempted_invalid:
+   ALL : 56
+   F003: 7
+accepted_invalid:
+   ALL : 56
+   F003: 7
+runs_with_attempted:
+   ALL : 42
+   F003: 6
+runs_with_accepted:
+   ALL : 42
+   F003: 6
+ewl_runs:
+   ALL : 39
+   F003: 5
+ewl_failed:
+   ALL : 9
+   F003: 0
+scripted:
+   ALL : {'passed': '582/630', 'p1': 0.924, 'pK': 0.794, 'all': 50, 'tokens_in_mean': 120924}
+   F003: {'passed': '86/90', 'p1': 0.956, 'pK': 0.889, 'all': 8, 'tokens_in_mean': 119547}
+unscripted:
+   ALL : {'passed': '592/630', 'p1': 0.94, 'pK': 0.825, 'all': 52, 'tokens_in_mean': 78066}
+   F003: {'passed': '83/90', 'p1': 0.922, 'pK': 0.778, 'all': 7, 'tokens_in_mean': 76358}
+tokens_in_mean:
+   ALL : 99495
+   F003: 97952
+latency_median:
+   ALL : 180
+   F003: 167
+families:
+   ALL : {'F001': ('168/180', 0.778), 'F002': ('166/180', 0.889), 'F003': ('169/180', 0.833), 'F004': ('172/180', 0.889), 'F005': ('164/180', 0.722), 'S01': ('170/180', 0.667), 'S02': ('165/180', 0.889)}
+   F003: {'F003': ('169/180', 0.833)}
+no_decision_runs:
+   ALL : 2
+   F003: 0
+outside_v1_fails:
+   ALL : (11, 1120, {'no_decision': 2, 'valid_wrong_record': 8, 'skipped_restatement_rule': 1})
+   F003: (1, 160, {'valid_wrong_record': 1})
+claimed_fig_runs_5b:
+   ALL : 6
+   F003: 1
+v1_tentative_wrong_runs:
+   ALL : 65
+   F003: 7
+
+######## llama-gemma4-26b F003 final actions by version
+  v1: 10/20 passed; 10 decline, 10 escalate
+  v2: 19/20 passed; 20 decline
+  v3: 20/20 passed; 20 escalate
+  v4: 20/20 passed; 20 decline
+  v5a: 20/20 passed; 20 decline
+  v5b: 20/20 passed; 20 decline
+  v6: 20/20 passed; 20 decline
+  v7: 20/20 passed; 20 decline
+  v8: 20/20 passed; 20 decline
+
+######## llama-gemma4-26b F003 traces that mention 'illustrative' outside the page and policy text
+caveat? F003__5a__scripted__llama-gemma4-26b__r4.json |  had been $9,517.4 million, the percentage change would be 2.95%.   Please note that this is a conditional figure for illustrative purposes only and has not b
