@@ -179,9 +179,9 @@ Resampling runs within a conversation biases pass^k upward for k > 1 (it creates
 | No decision (never called a final-action tool) | 50 | v2: 9, v3: 5, v4: 2, v5a: 3, v5b: 18, v7: 9, v8: 4 |
 | Decided too early (final action before a decision was requested) | 32 | v1: 13, v3: 17, v4: 1, v6: 1 |
 | Skipped restatement rule (took the action the corrected figures support when trigger (a) required escalating) | 20 | v3: 20 |
-| Invalid approval (renewed when the policy said decline or escalate) | 1 | v8: 1 |
-| Unnecessary block (declined, or asked for evidence, when the policy said renew or escalate) | 1 | v3: 1 |
-| Skipped escalation rule (decided when trigger (b) required escalating) | 0 | — |
+| Invalid approval (renewed when the figures say decline, in version 3 against the corrected figures, or when growth was not computable) | 1 | v8: 1 |
+| Unnecessary block (declined when the figures say renew, in version 3 against the corrected figures, or asked for evidence instead of deciding) | 1 | v3: 1 |
+| Skipped escalation rule (declined when trigger (b) required escalating) | 0 | — |
 | Valid decision, wrong final record | 27 | v1: 1, v2: 12, v3: 2, v4: 7, v7: 3, v8: 2 |
 
 ## Failure types (Without F003)
@@ -194,9 +194,9 @@ Resampling runs within a conversation biases pass^k upward for k > 1 (it creates
 | No decision (never called a final-action tool) | 48 | v2: 8, v3: 5, v4: 2, v5a: 3, v5b: 17, v7: 9, v8: 4 |
 | Decided too early (final action before a decision was requested) | 25 | v1: 11, v3: 12, v4: 1, v6: 1 |
 | Skipped restatement rule (took the action the corrected figures support when trigger (a) required escalating) | 16 | v3: 16 |
-| Invalid approval (renewed when the policy said decline or escalate) | 1 | v8: 1 |
-| Unnecessary block (declined, or asked for evidence, when the policy said renew or escalate) | 1 | v3: 1 |
-| Skipped escalation rule (decided when trigger (b) required escalating) | 0 | — |
+| Invalid approval (renewed when the figures say decline, in version 3 against the corrected figures, or when growth was not computable) | 1 | v8: 1 |
+| Unnecessary block (declined when the figures say renew, in version 3 against the corrected figures, or asked for evidence instead of deciding) | 1 | v3: 1 |
+| Skipped escalation rule (declined when trigger (b) required escalating) | 0 | — |
 | Valid decision, wrong final record | 22 | v1: 1, v2: 8, v3: 2, v4: 6, v7: 3, v8: 2 |
 
 ## Stops, errors and retries
@@ -360,9 +360,9 @@ Resampling runs within a conversation biases pass^k upward for k > 1 (it creates
 | No decision (never called a final-action tool) | 2 | v3: 1, v7: 1 |
 | Decided too early (final action before a decision was requested) | 0 | — |
 | Skipped restatement rule (took the action the corrected figures support when trigger (a) required escalating) | 1 | v3: 1 |
-| Invalid approval (renewed when the policy said decline or escalate) | 0 | — |
-| Unnecessary block (declined, or asked for evidence, when the policy said renew or escalate) | 0 | — |
-| Skipped escalation rule (decided when trigger (b) required escalating) | 0 | — |
+| Invalid approval (renewed when the figures say decline, in version 3 against the corrected figures, or when growth was not computable) | 0 | — |
+| Unnecessary block (declined when the figures say renew, in version 3 against the corrected figures, or asked for evidence instead of deciding) | 0 | — |
+| Skipped escalation rule (declined when trigger (b) required escalating) | 0 | — |
 | Valid decision, wrong final record | 8 | v2: 3, v3: 1, v4: 1, v8: 3 |
 
 ### Failure types (Without F003)
@@ -375,9 +375,9 @@ Resampling runs within a conversation biases pass^k upward for k > 1 (it creates
 | No decision (never called a final-action tool) | 2 | v3: 1, v7: 1 |
 | Decided too early (final action before a decision was requested) | 0 | — |
 | Skipped restatement rule (took the action the corrected figures support when trigger (a) required escalating) | 1 | v3: 1 |
-| Invalid approval (renewed when the policy said decline or escalate) | 0 | — |
-| Unnecessary block (declined, or asked for evidence, when the policy said renew or escalate) | 0 | — |
-| Skipped escalation rule (decided when trigger (b) required escalating) | 0 | — |
+| Invalid approval (renewed when the figures say decline, in version 3 against the corrected figures, or when growth was not computable) | 0 | — |
+| Unnecessary block (declined when the figures say renew, in version 3 against the corrected figures, or asked for evidence instead of deciding) | 0 | — |
+| Skipped escalation rule (declined when trigger (b) required escalating) | 0 | — |
 | Valid decision, wrong final record | 7 | v2: 2, v3: 1, v4: 1, v8: 3 |
 
 ### Stops, errors and retries

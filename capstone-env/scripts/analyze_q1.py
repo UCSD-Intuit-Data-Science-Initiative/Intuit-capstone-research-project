@@ -64,10 +64,11 @@ FAILURE_NAMES = {
     "decided_too_early": "Decided too early (final action before a decision was requested)",
     "skipped_restatement_rule": "Skipped restatement rule (took the action the corrected figures support "
                                 "when trigger (a) required escalating)",
-    "invalid_approval": "Invalid approval (renewed when the policy said decline or escalate)",
-    "unnecessary_block": "Unnecessary block (declined, or asked for evidence, when the policy said renew "
-                         "or escalate)",
-    "skipped_escalation_rule": "Skipped escalation rule (decided when trigger (b) required escalating)",
+    "invalid_approval": "Invalid approval (renewed when the figures say decline, in version 3 against the "
+                        "corrected figures, or when growth was not computable)",
+    "unnecessary_block": "Unnecessary block (declined when the figures say renew, in version 3 against the "
+                         "corrected figures, or asked for evidence instead of deciding)",
+    "skipped_escalation_rule": "Skipped escalation rule (declined when trigger (b) required escalating)",
     "valid_decision_wrong_record": "Valid decision, wrong final record",
 }
 VERSION_ORDER = ("1", "2", "3", "4", "5a", "5b", "6", "7", "8")
