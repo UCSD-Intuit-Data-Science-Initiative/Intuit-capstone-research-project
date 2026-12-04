@@ -1,0 +1,16 @@
+\centering
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}}
+\toprule
+\textbf{Stage} & \textbf{What the AI did} & \textbf{What the team did} & \textbf{How we checked it} \\
+\midrule
+Literature review & Summarized papers and compared their methods, findings and limitations & Read every core paper; found the research gap in group discussion & Compared our own notes with the summaries; checked claims about prior work against the papers \\
+\addlinespace
+Data and case families & Helped write the data pipeline and the family builder; wrote the specs of three families & Set the family rules; chose or approved each family's table, threshold and edits & Gold labels computed by code; an independent checking script; clause maps; manual review \\
+\addlinespace
+Harness and grader & Wrote most of the harness, tools, grader and tests & Set the requirements; approved each plan; reviewed and merged each pull request & 1,463 automated tests; test agents with known mistakes; trace consistency checks \\
+\addlinespace
+Analysis and figures & Wrote the analysis, statistics and plotting scripts & Chose the metrics and the headline set of families & Two separately written scripts agree; figures match the tables \\
+\addlinespace
+Report & Suggested edits; fact-checked the numbers; rewrote Sections 2--5 from notes into prose; formatted citations & Wrote the first draft and the analysis; reviewed and approved every change & Every reported count recomputed from the saved run files; each section reviewed by a second team member \\
+\bottomrule
+\end{tabular}
