@@ -1,0 +1,14 @@
+\centering
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.3\linewidth}>{\raggedright\arraybackslash}p{0.62\linewidth}}
+\toprule
+\textbf{Failure type} & \textbf{Meaning} \\
+\midrule
+Over-escalated & Escalated when the policy required a decision \\
+No decision & Never called a final-action tool \\
+Decided too early & Took a final action before a decision was requested \\
+Skipped restatement rule & Followed the corrected figures when F1(a) required escalation \\
+Invalid approval & Renewed when the figures say decline \\
+Unnecessary block & Declined when the figures say renew, or asked for evidence instead of deciding \\
+Valid decision, wrong record & Took the right action but ended with a wrong record \\
+\bottomrule
+\end{tabular}

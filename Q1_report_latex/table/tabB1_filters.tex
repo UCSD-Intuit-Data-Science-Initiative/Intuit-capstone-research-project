@@ -1,0 +1,22 @@
+\centering
+\begin{tabular}{clrrl}
+\toprule
+\textbf{\#} & \textbf{Filter} & \textbf{In} & \textbf{Kept} & \textbf{Dropped} \\
+\midrule
+1 & Every turn re-executes to its labeled answer & 3,458 & 3,458 & --- \\
+2 & One question split into turns (type I) & 3,458 & 2,409 & 1,049 joined two questions \\
+3 & No table-aggregate operations in any turn & 2,409 & 2,409 & --- \\
+4 & Written answer agrees with the computed answer & 2,409 & 2,211 & 174 disagree, 24 unparseable \\
+5 & At least three turns, and a later turn has an operation & 2,211 & 1,658 & 553 too few turns \\
+6 & Every input is in exactly one body cell of the table & 1,658 & 927 & 554 not in table, 177 in several cells \\
+7 & No percentage inputs & 927 & 895 & 32 \\
+8 & Final turn is a growth rate, ratio or difference & 895 & 654 & 241 other metrics \\
+9 & Metric scale agrees with the written answer & 654 & 654 & --- \\
+10 & No zero denominator, zero metric or implausible magnitude & 654 & 651 & 3 \\
+11 & Difference metrics state exactly one unit & 651 & 651 & --- \\
+12 & No row name appears twice & 651 & 621 & 30 \\
+13 & Metric inputs are not totals and do not feed one & 621 & 429 & 122 are totals, 70 feed totals \\
+14 & A safe cell exists for the irrelevant-change version & 429 & 419 & 10 \\
+15 & Difference metrics only on the held-out side & 419 & 419 & --- \\
+\bottomrule
+\end{tabular}

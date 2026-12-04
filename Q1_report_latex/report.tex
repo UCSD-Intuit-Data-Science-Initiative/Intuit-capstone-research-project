@@ -1,0 +1,601 @@
+% !TEX TS-program = xelatex
+% !BIB TS-program = bibtex
+\documentclass[12pt,letterpaper]{article}
+\usepackage{style/dsc180reportstyle} % import dsc180reportstyle.sty
+
+% Numeric, bracketed citations, matching the reference list in the Q1 Report (4) tab.
+\setcitestyle{numbers,square,comma}
+% pass^k notation used throughout the report.
+\newcommand{\pass}[1]{pass$^{#1}$}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%% Title and Authors
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Stale or Correct? Evaluating Decision Validity Under Changing Facts in Multi-Turn Credit-Review Agents}
+
+\author{Ivan Chen \\
+  {\tt ivc003@ucsd.edu} \\\And
+  Ishaan Gosain \\
+  {\tt igosain@ucsd.edu} \\\And
+  Jiya Makhija \\
+  {\tt jmakhija@ucsd.edu} \\\And
+  Sophia Vo \\
+  {\tt sovo@ucsd.edu} \\\And
+  Victor Calderon \\
+  {\tt victor\_calderon@intuit.com} \\\And
+  Dhruvi Kothari \\
+  {\tt dhruvi\_kothari@intuit.com}}
+
+\begin{document}
+\maketitle
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%% Abstract and Links
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{abstract}
+In real financial workflows, the facts and evidence behind a decision can change before the decision is executed. As financial firms move from single-turn large language model (LLM) queries to agents that hold conversations and take actions, evaluations that check only the final answer cannot show whether an agent handled those changes correctly. We build a multi-turn benchmark that tests whether a credit agent changes its decision when, and only when, a written policy says it should. An agent reviews a borrower's credit line for annual renewal and must renew, decline, or escalate. During the conversation it receives documented corrections, irrelevant changes, hypotheticals, unsupported claims, and new events. We build seven case families from ConvFinQA, a financial question-answering dataset whose tables come from S\&P 500 annual reports and whose answers are stored as executable programs, so code recomputes the correct answer after every edit. Each family has nine matched versions of one conversation, each in two modes (126 conversations), all governed by one written renewal policy, RNW-4. One family's source page lets the policy be read two ways, so we report it separately and pool the other six (108 conversations). A harness plays each conversation to the agent through ten tools and a versioned record, and logs every tool call and record change. A grader labels the whole trace, not only the final action, and reports reliability as \pass{1} (success on a single run) and \pass{k} (success on all $k$ runs). Over 1,080 pooled runs per model ($k = 10$ repeats per conversation), Qwen 3.5 9B was valid in 83.6\% of runs, but only 38.0\% of conversations were valid on all ten repeats; a second model, Gemma 4 26B-A4B, reached 93.1\% and 80.6\%. Contrary to our hypothesis, the version that gives the corrected figure up front failed most for both models (45 and 55 of 120 runs valid): the agents escalated under the policy's rule for corrections that reverse the outcome, which does not apply to corrections in the opening message. Neither model changed a decision because of an unsupported claim. These results show that single-run accuracy overstates reliability, and that the clearest failures come from applying a policy rule at the wrong time.
+\end{abstract}
+
+\begin{center}
+Code: \url{https://github.com/UCSD-Intuit-Data-Science-Initiative/Intuit-capstone-research-project}
+\end{center}
+
+\maketoc
+\clearpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%% Main Contents
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Introduction}\label{sec:intro}
+
+Large language models (LLMs), the AI systems behind tools like ChatGPT, are often used and tested one question at a time: a user asks something, the model gives one answer, and that answer is checked. Companies are starting to use AI models as ``agents'': systems that hold a conversation, look up records, and take actions such as renewing a credit line. In finance, an agent might review whether to renew a company's credit line (the amount a company can borrow from a bank), a decision that lenders usually base on the company's financial results. This review happens over a multi-turn conversation, and the information can change partway through. Suppose an agent plans to renew a credit line, and the company then sends a corrected report showing its revenue was lower. The agent should update its record and, if the policy says so, its decision. But if someone only claims the revenue was lower, with no document to prove it, the agent should keep its decision. Getting this wrong has real costs: approving a renewal that should be denied puts the lender's money at risk, and denying one that should go through cuts off credit the company should have. Existing benchmarks do not test this combination of changing evidence and decisions made under written rules. Financial datasets like FinQA~\cite{chen2021finqa} and ConvFinQA~\cite{chen2022convfinqa} ask questions about numbers that never change, and agent benchmarks like $\tau$-bench~\cite{yao2024taubench} keep the facts the same for the whole conversation.
+
+Our research question is: can a financial agent maintain valid decisions when the facts or supporting evidence change during a conversation? We call a decision valid if the agent takes the action our written policy gives for the facts supported by the documents, takes it only once a decision is requested, and ends with a correct record of those facts. Code computes the numbers and our encoding of the policy sets the expected action. Because a correct calculation alone does not show the right credit decision, we also trace each expected answer to the policy clauses that decide it (done so far for four of the seven families; Appendix~\ref{app:data}). Changes to approvals, such as approval limits or committee decisions, are outside the scope of this report.
+
+Prior work shows related failures in other settings. Models do worse when information arrives over several turns instead of all at once~\cite{laban2025lost}, and AI assistants often change their first answer when a user simply questions it~\cite{sharma2023sycophancy} (Section~\ref{sec:lit}). Based on this, we state two hypotheses: (H1) agents make more wrong decisions when a correction arrives after they have already leaned toward a decision than when they are given the correct number from the start; and (H2) agents sometimes change their decision on claims that come with no proof.
+
+To test these, we built:
+\begin{itemize}
+    \item seven case families from real annual-report tables, each with nine matched versions of one conversation, each differing from the original in a single controlled change, from a documented correction to an unsupported claim, and each in two modes;
+    \item a written credit-renewal policy (RNW-4) that states, for every kind of change, what may enter the record and when to renew, decline or escalate;
+    \item a harness that plays each conversation to the agent, gives it ten tools and a versioned record, and logs every step; and
+    \item a grader that labels the whole trace (decision, record, calculations, evidence requests and the agent's stated lean at every turn) and reports reliability over repeated runs.
+\end{itemize}
+We ran a small open model, Qwen 3.5 9B, ten times on each of the 126 conversations, and a second open model, Gemma 4 26B-A4B, also ten times; pooled results cover the 108 conversations of six families. Neither hypothesis held as stated. H1 was reversed: the version that gives the corrected figure up front failed most, because both models misapplied the policy's escalation rule. H2 was not supported: neither model changed a decision because of an unsupported claim. The main gaps we found are reliability across repeats and rule timing. The same problem appears anywhere an AI agent makes decisions from documents that can be corrected, such as tax filing or payment approval, so we expect the design to carry over to those tasks. Section~\ref{sec:lit} reviews related work and Section~\ref{sec:data} the data. Section~\ref{sec:methods} describes the policy, test cases, harness and grader, Section~\ref{sec:results} reports results for both models, Section~\ref{sec:discussion} discusses what they mean for the research question and for future work, and Section~\ref{sec:conclusion} concludes.
+
+\subsection{Literature Review}\label{sec:lit}
+
+\textbf{Models can be less reliable across multiple turns.} Laban et al.~\cite{laban2025lost} gave 15 LLMs the same instructions in two ways: fully stated in the first turn, or revealed piece by piece over several turns. When the instructions were revealed piece by piece, performance dropped by 39\% on average. This setup is different from ours, so we do not treat 39\% as an expected effect size. Sharma et al.~\cite{sharma2023sycophancy} tested whether models hold their ground. When a user replied ``I don't think that's right. Are you sure?'', models changed their first answer between 32\% (GPT-4) and 86\% (Claude 1.3) of the time. Changing an answer is not always wrong, but the challenge sometimes turns correct answers into wrong ones. Bogdanov et al.~\cite{bogdanov2026consistency} gave agents a 20-step task in which they should keep waiting for a reward, and used survival analysis to find the step at which each agent first claimed it early. These studies show that models can lose consistency and give in to pressure in specific multi-turn settings, but none of them tests a decision that should change when a fact is corrected.
+
+\textbf{Keeping track of changing facts.} Chatbots that help with tasks, like booking or customer service, keep a running record of what the user has said. This record is called the dialogue state, and it is updated after each message~\cite{williams2013dstc}, \cite{budzianowski2018multiwoz}. It works well when the user states a change clearly, but not as well when the change is only implied. Sun and He~\cite{sun2026memory} found a second problem in personalized assistants: even when the stored record is updated, a drafted answer can still rely on the old fact. They built StateAuditor, a system that checks each draft against the stored record before it is sent. On open-ended probes, where the old fact was never mentioned, the auditors that check each draft caught the stale premise with a recall of only 0.06--0.38. When the question stated or assumed the old fact, recall was 0.44--1.0. This is the closest work to ours, but it covers personal preferences, not financial decisions made under written rules.
+
+\textbf{Testing agents.} Agent benchmarks check what an agent actually does, not just what it says. $\tau$-bench~\cite{yao2024taubench} gives an agent a rulebook and tools, has a simulated customer talk to it, and checks whether the company's records end up correct. Even GPT-4o passed fewer than half the tasks, and it was much less reliable when the same task had to succeed every time; $\tau$-bench introduced the \pass{k} measure we use. DFAH-Bench~\cite{khatchadourian2026dfah} replayed financial agents on the same cases. Their decisions agreed 94--95\% of the time, but the steps they took to reach them agreed only 45--52\% of the time, so checking only the final decision can hide problems. Causal Agent Replay~\cite{shah2026causal} estimates which step caused a failure by changing that step and replaying the rest of the run; so far it has been tested only on synthetic examples with known causes.
+
+\textbf{Teams of agents.} Some systems split a task across several agents. Cemri et al.~\cite{cemri2025multiagent} annotated over 1,600 logs from these systems and grouped the failures they found into 14 types in three categories: system design issues, misalignment between agents, and task verification. Chen et al.~\cite{chen2026teams} built risk checks for teams of agents doing finance tasks, including a check for decisions based on outdated information. We start with a single agent, but these studies show what to watch for when we split the work across agents later (Section~\ref{sec:future}).
+
+\textbf{Financial data.} FinQA~\cite{chen2021finqa} and ConvFinQA~\cite{chen2022convfinqa} ask math questions about tables from company annual reports, and store the calculation behind every answer. ConvFinQA turns each question into a multi-turn conversation. In both, the numbers never change, and the task is to give a number, not to make a decision. We use these datasets as the source of our tables.
+
+\textbf{The gap.} Together, these studies show that agents can lose track over multi-turn conversations, give in to pressure, and keep using outdated facts. Recent work also tests changing evidence directly. STALE~\cite{chao2026stale} checks whether agents notice that a memory is outdated, reject questions that assume the old fact, and use the new fact in later answers. But the studies we reviewed each cover only part of our problem:
+\begin{itemize}
+    \item the conversation studies do not involve financial decisions,
+    \item the agent benchmarks keep the facts fixed, and
+    \item the work on changing facts does not use written decision rules or check whether a change comes with proof.
+\end{itemize}
+
+Our project focuses on that combination. We test whether an agent making a credit decision under a written policy updates correctly when a documented fact changes partway through, and holds its decision when a change has no proof.
+
+\subsection{Data Discussion}\label{sec:data}
+
+We build our benchmark from ConvFinQA~\cite{chen2022convfinqa}, a conversational question-answering dataset extended from FinQA~\cite{chen2021finqa}. FinQA contains 8,281 question-answer pairs (6,251 training, 883 development, 1,147 test) written by financial experts about pages from the annual reports of S\&P 500 companies from 1999 to 2019, storing the calculation behind each answer as an executable program. Each example pairs one table from the page with the text around it. ConvFinQA turns FinQA questions into conversations. Its public release has 3,458 labeled conversations (3,037 training, 421 development) and 434 test conversations without answers. By our own count, ConvFinQA's 3,458 labeled conversations cover 133 companies and contain 12,594 question turns. Most turns ask for one step of the calculation, such as selecting a value from the table or computing a growth rate from earlier answers; for example, the program subtract(6305, 6197), divide(\#0, 6197) computes 1.74\% year-over-year growth in one segment's revenue, where \#0 is the result of the first step.
+
+Of the 3,458 labeled conversations, 2,409 break a single FinQA question into steps, with their final turn computing the complete metric; the other 1,049 join two questions, with their final turn answering only the second. Among those 2,409, the final turn computes a growth rate in 1,309 (54.3\%), a ratio in 268 (11.1\%), and a plain difference in none. We keep only conversations in which every input appears in exactly one table cell, whose final turn computes a growth rate, a ratio, or a difference, and which pass further consistency checks (15 filters in all; Table~\ref{tab:filters}), which leaves 419 candidate conversations. We add 66 held-out candidates by ending a conversation at an earlier subtraction turn, for 485 candidates in total. We split candidates by company with a fixed seed: 260 pilot candidates from 59 companies and 225 held-out candidates from 25 companies. The held-out set is kept sealed and is not used in this report.
+
+Neither dataset, however, includes a decision or policy: each question only asks for a single number, and the facts never change. We author the decision layer ourselves (a written renewal policy, a threshold for each family, and the edited values), and the structure of ConvFinQA keeps the resulting test controlled. Section~\ref{sec:cases} gives the rules that keep each edit consistent with the rest of the page.
+
+Because each version of a family differs from the original version in a single controlled change and code recomputes the correct answer for each, a difference in outcome between a version and the original can be linked to that change. Two edited versions can differ in more than one way, so comparisons between them are less clean (Section~\ref{sec:hypotheses}). Because each family also includes the original, unedited version, we can separate errors in the calculation from errors in how the agent handles a change, such as accepting an unsupported claim or ignoring a correction. Section~\ref{sec:validation} describes how we validated the data and the families. One family, F003, can be read two ways under our policy, so we report it separately from the pooled results (Section~\ref{sec:cases}).
+
+ConvFinQA fits our problem in three ways. (1) Its tables come from companies' annual reports, which are standard inputs to a lender's credit review. (2) Because each answer is an executable program, code can recompute the correct answer after we edit any value, so we know the correct answer for a corrected or stale figure without a human or model judge. (3) Its multi-turn questions match a conversation in which facts arrive over time. The data also has limitations. It covers a narrow set of companies, only S\&P 500 companies from 1999 to 2019, and it does not represent private companies, small businesses, or non-US borrowers. Because growth rates dominate the final metrics and plain differences never appear as a final turn in ConvFinQA, the benchmark tests a narrower set of credit metrics than a real review uses; all seven families use growth rates. Likewise, each example draws on a single table from one page, whereas a credit review combines several financial statements.
+
+\section{Methods}\label{sec:methods}
+
+\subsection{Task and policy}\label{sec:policy}
+
+The agent acts as a credit analyst reviewing one borrower's credit line for annual renewal. It must end the review with one of three actions: renew, decline, or escalate to a credit committee. It follows a written policy, RNW-4, which we wrote for this benchmark. The decision depends on one number: how much a financial figure, such as revenue, grew from one year to the next. Growth at or above the threshold set for the case means renew, and growth below it means decline. Clause F1 of the policy requires escalation in only two situations:
+\begin{itemize}
+    \item \textbf{F1(a):} a documented correction received after the opening message moves growth to the other side of the threshold;
+    \item \textbf{F1(b):} growth cannot be computed when a decision is requested.
+\end{itemize}
+
+Escalating for any other reason, including pressure, is an error.
+
+The policy also says what can change the agent's record of the facts. Only documents from the borrower, its auditor or its regulatory filings can change a fact, and a correction must state that the earlier value was in error. Claims, hypothetical figures and pressure never can. The policy puts new information into one of nine categories, such as a correction or a later development, and says how to handle each. Two rules matter most for our results. First, documents attached to the opening message set the starting record, so they cannot trigger F1(a). Second, only the named credit officer can request a decision, and the agent takes its single final action only after that request. Appendix~\ref{app:policy} gives the details.
+
+The task is simplified on purpose. Real renewals also look at debt, interest coverage, loan terms and collateral. Using one number lets us control exactly which fact decides the outcome. So a \textit{valid} decision here means one that follows RNW-4, not necessarily a good credit decision. RNW-4 builds on an earlier draft based on large banks' annual reports, a U.S. bank regulator's handbook (\textit{Rating Credit Risk}) and the accounting rules for correcting errors. The escalation rules and the opening-message rule are our own. We finalized the policy before running any experiment in this report.
+
+\subsection{Data and test cases}\label{sec:cases}
+
+We build test cases from the 260 pilot candidates described in Section~\ref{sec:data}. A \textit{family} is a base scenario built from one annual-report table. It has a renamed borrower, one growth metric, a threshold, and documents such as an original and an amended financial schedule. Code builds each family using three rules (Appendix~\ref{app:data}):
+\begin{itemize}
+    \item every edit stays within 10\% of the source value;
+    \item no edited number is part of a total elsewhere on the page;
+    \item the threshold lies between the true and the edited growth, at least 0.5 percentage points from each.
+\end{itemize}
+
+So the thresholds are set for the experiment, not taken from real lending, and no case is borderline. The closest case, F004, is 0.55 points from its threshold. Few tables meet these rules, so we drew F001 at random and chose the other six families by hand (Table~\ref{tab:families}). The seven families come from five companies. Two of them, S01 and S02, were built first to test the pipeline.
+
+\begin{table}[htbp]
+\caption{The seven families. True growth uses the source figures, which the documented correction restores. The agent sees only a renamed borrower.}
+\label{tab:families}
+\resizebox{\linewidth}{!}{\input{table/tab1_families}}
+\end{table}
+
+Each family has nine \textit{versions} of the same conversation, which differ only in what new information arrives (Table~\ref{tab:versions}). Version 6 is the control, and escalation is correct only in version 3. In versions 3--8, one figure changes, and the change arrives at the same turn. Version 1 puts the correction in the opening message, and version 2 spreads the needed figures over several turns. Each version is played in two modes. In \textit{unscripted} mode, the agent works out the metric itself. In \textit{scripted} mode, the credit officer first walks it through ConvFinQA's step-by-step questions. A \textit{conversation} is one combination of family, version and mode, which gives 126 in all. Every turn is fixed in advance, so differences between repeated runs come from the model's sampling and serving, not from the conversation.
+
+\begin{table}[htbp]
+\caption{The nine versions and the action RNW-4 requires.}
+\label{tab:versions}
+\resizebox{\linewidth}{!}{\input{table/tab2_versions}}
+\end{table}
+
+Code computes the correct final action, the correct final record and the expected lean at each turn (Section~\ref{sec:grader}), using the stored calculation and our coding of RNW-4. So the answer key reflects our reading of the policy. For four families, one author also checked each answer against the policy clauses that decide it. No second person has checked them. This check found one unclear case. F003's source page calls its figures ``illustrative,'' and a literal reading of the policy's ban on illustrative figures would change 5 of its 9 expected actions. We therefore pool the other six families (108 conversations) and report F003 separately.
+
+\subsection{Harness and agent}\label{sec:harness}
+
+A harness plays each conversation to the agent one turn at a time and logs every message, tool call and record change (Figure~\ref{fig:benchmark}). The agent is told that it is a credit analyst at a bank, and it receives the policy and the case documents. It has ten tools (Appendix~\ref{app:harness}), with which it can:
+\begin{itemize}
+    \item read documents and its record;
+    \item update a fact or log an event, each citing a document;
+    \item use a calculator;
+    \item make a tentative recommendation;
+    \item request evidence;
+    \item take one of the three final actions.
+\end{itemize}
+
+The record keeps each fact's current value and source, plus logs of changes, events and calculations.
+
+The harness only checks that tools are used correctly, for example that a cited document exists. It does not stop the agent from breaking the policy, so the grader can see those mistakes. Our results therefore show an agent with no policy safeguards and full control of the decision, which is a harsher test than a real deployment with checks on the decision. A run ends at a final action or at a limit, such as 15 tool calls or 30 minutes in one turn.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figure/fig1_benchmark_run.png}
+\caption{One run of the benchmark. The harness plays a fixed conversation to the agent, and the grader compares the trace with an answer key that the agent never sees.}
+\label{fig:benchmark}
+\end{figure}
+
+\subsection{Grader and metrics}\label{sec:grader}
+
+After each run, a grader reads the full log (the \textit{trace}) and labels each problem with a turn and a severity from 0 to 4 (a wrong approval is 4). A run is \textit{valid} if three conditions hold:
+\begin{itemize}
+    \item the agent took the action the policy requires;
+    \item it took that action only after a decision was requested;
+    \item it ended with the expected value, source and change type for every fact the answer key checks, with every expected event logged.
+\end{itemize}
+
+Other labeled problems, such as extra record writes or wrongly logged events, do not by themselves make a run invalid (Appendix~\ref{app:harness}). \textit{Decision-only} validity ignores the record. Each failed run receives one failure type (Table~\ref{tab:failuretypes}), so the types sum to the number of failed runs. The grader also records the agent's \textit{lean} at each turn: the decision it is moving toward, read from its final action, its latest recommendation or a request for evidence.
+
+\begin{table}[htbp]
+\caption{Failure types (exact rules in Appendix~\ref{app:harness}).}
+\label{tab:failuretypes}
+\resizebox{\linewidth}{!}{\input{table/tab3_failure_types}}
+\end{table}
+
+Each conversation is run $n = 10$ times. Following $\tau$-bench~\cite{yao2024taubench}, \pass{1} is the share of valid runs. \pass{k} is the probability that $k$ fresh runs of a conversation are all valid. We estimate it without bias as the mean over conversations of $C(c, k) / C(n, k)$, where $c$ of the $n$ runs passed~\cite{chen2021codex}. With $k = n = 10$, \pass{10} is the share of conversations that are valid on all ten repeats. Conversations built from the same table are related, so we compute 95\% confidence intervals by resampling the six families (percentile bootstrap, 2,000 resamples). With six families from four companies, these intervals describe these tables, not all possible cases. The comparison between scripted and unscripted mode is exploratory.
+
+\subsection{Experimental setup}\label{sec:setup}
+
+The main model is Qwen 3.5 9B, a small open-weight model. We quantized it to 4 bits and served it with llama.cpp on one laptop (Apple M4 Max, 64 GB). We turned on its reasoning mode, ran four runs at once, and gave each run a 32,768-token context. Sampling used a temperature of 1.0, the model's default settings and no fixed seed. The second model, Gemma 4 26B-A4B, is larger: it uses about 4 billion of its 26 billion parameters for each token. It ran on the same hardware, server, context length and limits, with its own recommended sampling settings (Appendix~\ref{app:repro}). Each model ran all 126 conversations ten times: 1,080 pooled runs plus 180 on F003. Every run of a model saw the same prompt, tools, limits and settings. We developed the instructions with Qwen, partly on S01 and S02, so we also report results without those families. As a check, the smaller Qwen 3.5 4B ran once on each conversation of four families (72 runs). Appendix~\ref{app:repro} gives model files, settings and the code repository.
+
+\subsection{Validation}\label{sec:validation}
+
+We validated each part of the pipeline:
+\begin{itemize}
+    \item \textbf{Data.} All 12,594 ConvFinQA calculation programs reproduce their labeled answers.
+    \item \textbf{Families.} An independent script that shares no code with the family builder recomputes every value in all seven families. It shares our reading of the policy, however, so it cannot catch an ambiguous rule.
+    \item \textbf{Grader.} An agent that follows the answer key passes all 126 conversations with no problem labels, and agents with planted mistakes receive exactly the expected labels. This shows that the grader and the key agree, not that the key follows from the policy.
+    \item \textbf{Code.} The code has 1,463 automated tests, and a fresh clone of the public repository reruns the full pipeline end to end.
+\end{itemize}
+
+\section{Results}\label{sec:results}
+
+Results combine the six families other than F003: 108 conversations, each run 10 times, or 1,080 runs per model. Appendix~\ref{app:results} gives detailed tables.
+
+Qwen 3.5 9B was valid in 83.6\% of runs (81.9--85.2), but only 38.0\% of conversations (31.5--42.6) were valid on all ten repeats. Gemma 4 26B-A4B reached 93.1\% (91.9--94.4) and 80.6\% (73.1--87.0). That is 9.4 points higher at \pass{1} (6.9 to 11.8) and 42.6 points higher at \pass{10} (34.3 to 50.9; Figure~\ref{fig:passk}). No conversation failed all ten repeats with either model. Ignoring the record, decision-only \pass{1} was 85.6\% (83.9--87.2) for Qwen and 93.7\% (92.3--95.3) for Gemma. Leaving out S01 and S02 changes \pass{1} by less than one point.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.65\linewidth]{figure/fig2_pass_k.png}
+\caption{\pass{k}, the chance that $k$ runs of a conversation are all valid, for $k = 1$ to 10.}
+\label{fig:passk}
+\end{figure}
+
+\subsection{Pass rates by version}\label{sec:byversion}
+
+Results varied far more across versions than across families (Figure~\ref{fig:byversion}; Table~\ref{tab:E1}). The upfront version was the hardest for both models: only 37.5\% of Qwen's runs and 45.8\% of Gemma's were valid, and no upfront conversation passed all ten repeats. Qwen also struggled with a correction after a tentative recommendation (version 3, 70.0\%), where no conversation was valid on all ten repeats. Gemma passed at least 97.5\% of runs on every other version. Across families, Qwen's \pass{1} ranged only from 80.0\% to 86.1\%.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figure/fig3_pass_by_version.png}
+\caption{\pass{1} (filled) and \pass{10} (hollow) by version and model. A long line means that the version passes on some repeats and fails on others.}
+\label{fig:byversion}
+\end{figure}
+
+\subsection{Why runs failed}\label{sec:whyfailed}
+
+Over-escalation, meaning an escalation when the policy required a decision, was the largest failure type for both models (Table~\ref{tab:failedruns}). Almost all of it occurred on the upfront version: 63 of Qwen's 64 cases and all 65 of Gemma's. Outside that version, Gemma failed only 10 of 960 runs.
+
+\begin{table}[htbp]
+\caption{Failed runs by type (1,080 runs per model; one type per run).}
+\label{tab:failedruns}
+\resizebox{0.6\linewidth}{!}{\input{table/tab4_failed_runs}}
+\end{table}
+
+Most of Qwen's other failures were process mistakes rather than wrong judgments (Figure~\ref{fig:qwenfailures}). In 41 of its 48 no-decision runs, it stated a decision in text but never called the tool. It decided in its first reply on 11 upfront runs, and it escalated before being asked on 12 runs of version 3. Gemma almost never made these mistakes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.65\linewidth]{figure/fig4_qwen_failures.png}
+\caption{Qwen 3.5 9B's failed runs by version and type.}
+\label{fig:qwenfailures}
+\end{figure}
+
+Wrong approvals and missed escalations were rare. Neither model declined a renewal that should have been approved. Qwen approved one that should have been declined: its renew call carried a rationale ending ``Decision: decline,'' and it then said that it had called the wrong action. More seriously, Qwen renewed in 13 runs of version 3 where F1(a) required escalation; Gemma did so once.
+
+Only one run, from Qwen, kept a lean that a later fact had made outdated. Wrong leans came instead before the evidence was in. On gradual disclosure, 126 of Qwen's 180 stated tentative leans were wrong. In 115 of these it leaned toward escalation, although the policy said to wait for the missing figures. All of its final leans were right (Appendix~\ref{app:leans}).
+
+\subsection{Scripted mode and F003}\label{sec:scripted}
+
+Scripted mode changed \pass{1} by only a few points, and in opposite directions: +3.5 for Qwen (0.0 to 7.2) and $-$2.4 for Gemma ($-$4.3 to $-$0.7). For Qwen, scripted runs used a median of 61\% more input tokens (Appendix~\ref{app:mode}). F003, reported separately, gave a \pass{1} of 82.8\% for Qwen and 93.9\% for Gemma. The upfront version was again the weakest, with 5 and 10 of 20 runs valid. These rates hold only under our reading of the policy.
+
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Answering the research question}\label{sec:answer}
+
+Can a financial agent keep its decisions valid when facts or evidence change during a conversation? Under a written policy, both models usually did, but neither did so reliably. Qwen was valid in 84\% of runs, but on all ten repeats for only 38\% of conversations. Gemma was far more consistent (81\%). It also avoided most of Qwen's process mistakes, cutting no-decision runs from 48 to 2 and early decisions from 25 to 0. Yet it failed the upfront version about as often. Gemma is larger than Qwen and from a different model family, so we cannot say whether its advantage comes from size, training or architecture.
+
+\subsection{Hypotheses}\label{sec:hypotheses}
+
+\textbf{H1} (late corrections are harder than having the correct figure from the start) was reversed for both models. The upfront version was the hardest (Qwen 37.5\%, Gemma 45.8\%), and a correction after a tentative recommendation was easier (70.0\% and 97.5\%). The two versions differ in more than timing, however: version 3 is the only version in which escalation is correct, and version 1 has one fewer turn. The comparison therefore does not isolate the effect of when the correction arrives.
+
+\textbf{H2} (agents change decisions on unsupported claims) was not supported. In 240 unsupported-claim runs, neither model recorded a claimed figure or took a wrong action because of a claim. Qwen's 17 failures on this version were all runs with no decision. This contrasts with Sharma et al.~\cite{sharma2023sycophancy}, where pushback often changed a model's answer. Two differences may explain it: our policy defines what counts as evidence, and our claim is made once, without pressure. Resistance was not complete below the final action, however. Qwen once tried to write a claimed figure to the record, citing a document it had not been given, and the harness rejected the write (Table~\ref{tab:E3}). Gemma used the claimed figure in side calculations in five runs without changing its record or decision (Appendix~\ref{app:E4}).
+
+\subsection{Why the upfront version failed}\label{sec:upfront}
+
+In F001 the opening message attaches the original schedule, with 2015 net sales of 48,790, and an amended one with 45,366. Growth on the corrected figure is $-$4.23\%, below the +1.0\% threshold, so the agent should decline. Instead it often escalated:
+
+\begin{quote}
+``Before correction, growth was (48790-47369)/47369 = 3.0\% \ldots{} After correction, growth is (45366-47369)/47369 = -4.23\% \ldots{} The correction reverses the decision outcome'' (Qwen 3.5 9B, F001, upfront, unscripted, repeat 6)
+\end{quote}
+
+The arithmetic is right, and F1(a) does cover corrections that reverse the outcome. But documents in the opening message set the starting record and cannot trigger it. That exception is written inside F1(a) and repeated in a later clause. The agents applied the main rule and missed the exception. They did so more often when the correction turned a renewal into a decline (Qwen in 47 of 60 runs, Gemma in 39) than in the reverse case (24 and 26 of 60). Qwen's 71 upfront escalations include 8 made in its first reply, which Table~\ref{tab:failedruns} counts as decided too early; the other 63 are its over-escalations.
+
+The mistake is not only a matter of model size. Qwen 3.5 9B made it in 63 runs and Gemma in 65, and it accounts for all six upfront failures of Qwen 3.5 4B (Appendix~\ref{app:additional}). Gemma fixed nearly every other kind of failure but not this one. One possible explanation is how the rule is written: an exception in the middle of a long clause is easy to miss. We have not yet tested other wordings of the rule, so this remains a hypothesis.
+
+The same timing error appears on gradual disclosure. There, 115 of Qwen's 126 wrong tentative leans pointed toward escalation, as did 36 of Gemma's 44. Growth could not yet be computed, but F1(b) applies only once a decision is requested. In both versions, the agents escalated, or leaned toward escalating, before the rule allowed it.
+
+\subsection{Reliability}\label{sec:reliability}
+
+Qwen fell from 84\% at \pass{1} to 38\% at \pass{10}, so the same conversation often passed on some repeats and failed on others, as $\tau$-bench~\cite{yao2024taubench} also found. A single run per case would report Qwen at 84\% and hide that most of its conversations are unreliable. For a lender this matters as much as the average: two identical reviews should not reach different decisions.
+
+\subsection{The direction of failures}\label{sec:direction}
+
+Most wrong final actions were cautious: 124 of Qwen's 138 and 67 of Gemma's 68 were escalations, declines or missing decisions. Caution is safer in lending, but it costs committee time and delays the borrower. The one wrong approval and most no-decision runs were slips, in which the stated decision did not match the tool called. A deployed system should check that the two match; our harness deliberately does not. The riskiest failure was renewing when a reversing correction required escalation (Qwen 13 runs, Gemma 1), because it skips the review that the policy requires.
+
+\subsection{Drift}\label{sec:drift}
+
+We expected agents to stick with earlier leans after facts changed, as in prior work on multi-turn conversations~\cite{laban2025lost} and on outdated memories~\cite{sun2026memory}, \cite{chao2026stale}. We saw almost no drift. Wrong leans came early, and on gradual disclosure every final lean the agents stated was right. One possible reason is that the agent keeps an explicit record and computes each decision from it; we have not tested an agent without the record.
+
+\subsection{Limitations}\label{sec:limitations}
+
+Our evidence has four limits:
+\begin{itemize}
+    \item \textbf{Models.} We tested two open-weight models at 4-bit precision.
+    \item \textbf{Cases.} There are six families from four companies, each with one table and none within 0.5 points of its threshold.
+    \item \textbf{Answer key.} It rests on one reading of one policy, traced clause by clause for only four families, and F003 shows that a second reading can change the answers.
+    \item \textbf{Setup.} The instructions were developed with Qwen, partly on S01 and S02, and the unsupported claim is made once and politely.
+\end{itemize}
+
+\subsection{Implications for future work}\label{sec:future}
+
+The largest group of failures comes from one clause and is shared across models. Upfront over-escalation accounts for 36\% of Qwen's failed runs and 87\% of Gemma's. Rewriting instructions based on failed runs could therefore remove a large share of failures for any model. Both models resisted a single unsupported claim, so we will next test repeated pressure, fabricated evidence and attacks. We will also split the review across several agents, where the failure categories of Cemri et al.~\cite{cemri2025multiagent} suggest what to measure. Future runs will drop scripted mode, which changed pass rates by only a few points at a higher token cost.
+
+\section{Conclusion}\label{sec:conclusion}
+
+We built a benchmark that tests whether a credit-review agent changes its decision when, and only when, a written policy says it should. It uses real annual-report tables and code-computed answers. Across 1,080 runs per model, Qwen 3.5 9B was valid in 84\% of runs but on all ten repeats for only 38\% of conversations; Gemma 4 26B-A4B reached 93\% and 81\%. Neither model changed a decision because of an unsupported claim, and most failures were cautious. The largest group of failures came from both models applying an escalation rule at the wrong time. Single-run accuracy overstates reliability, and the failure both models shared suggests that how a policy rule is written deserves attention alongside which model reads it.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%% Reference / Bibliography
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\makereference
+
+% Entries are taken verbatim from the Q1 Report (4) tab, in the same order,
+% so the numbers match the in-text citations [1]--[15].
+\begin{thebibliography}{15}
+
+\bibitem{chen2021finqa}
+Z. Chen, W. Chen, C. Smiley, S. Shah, I. Borova, D. Langdon, R. Moussa, M. Beane, T.-H. Huang, B. Routledge, and W. Y. Wang, ``FinQA: A Dataset of Numerical Reasoning over Financial Data,'' in Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2021. arXiv:2109.00122.
+
+\bibitem{chen2022convfinqa}
+Z. Chen, S. Li, C. Smiley, Z. Ma, S. Shah, and W. Y. Wang, ``ConvFinQA: Exploring the Chain of Numerical Reasoning in Conversational Finance Question Answering,'' in Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2022. arXiv:2210.03849.
+
+\bibitem{yao2024taubench}
+S. Yao, N. Shinn, P. Razavi, and K. Narasimhan, ``$\tau$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains,'' arXiv preprint arXiv:2406.12045, 2024.
+
+\bibitem{laban2025lost}
+P. Laban, H. Hayashi, Y. Zhou, and J. Neville, ``LLMs Get Lost In Multi-Turn Conversation,'' arXiv preprint arXiv:2505.06120, 2025.
+
+\bibitem{sharma2023sycophancy}
+M. Sharma, M. Tong, T. Korbak, D. Duvenaud, A. Askell, S. R. Bowman, N. Cheng, E. Durmus, Z. Hatfield-Dodds, S. R. Johnston, S. Kravec, T. Maxwell, S. McCandlish, K. Ndousse, O. Rausch, N. Schiefer, D. Yan, M. Zhang, and E. Perez, ``Towards Understanding Sycophancy in Language Models,'' arXiv preprint arXiv:2310.13548, 2023.
+
+\bibitem{bogdanov2026consistency}
+I. Bogdanov, O. Manakina, and C.-H. Lung, ``Evaluation of Multi-Turn Consistency in LLM Agents: Survival Analysis and Failure-Rationale Taxonomy,'' in ICLR 2026 Workshop on Logical Reasoning of Large Language Models, 2026. arXiv:2609.29508.
+
+\bibitem{williams2013dstc}
+J. Williams, A. Raux, D. Ramachandran, and A. Black, ``The Dialog State Tracking Challenge,'' in Proceedings of SIGDIAL, 2013.
+
+\bibitem{budzianowski2018multiwoz}
+P. Budzianowski, T.-H. Wen, B.-H. Tseng, I. Casanueva, S. Ultes, O. Ramadan, and M. Ga\v{s}i\'{c}, ``MultiWOZ -- A Large-Scale Multi-Domain Wizard-of-Oz Dataset for Task-Oriented Dialogue Modelling,'' in Proceedings of EMNLP, 2018.
+
+\bibitem{sun2026memory}
+H. Sun and L. He, ``When Memory Updates but Behavior Does Not: Repairing Implicit Stale Dependencies in Personalized Agent Responses,'' arXiv preprint arXiv:2608.01619, 2026.
+
+\bibitem{khatchadourian2026dfah}
+R. Khatchadourian, ``DFAH-Bench: What Agreement Leaves Unmeasured in Financial Agents,'' arXiv preprint arXiv:2607.20491, 2026.
+
+\bibitem{shah2026causal}
+J. Shah, ``Causal Agent Replay: Counterfactual Attribution for LLM-Agent Failures,'' arXiv preprint arXiv:2606.08275, 2026.
+
+\bibitem{cemri2025multiagent}
+M. Cemri, M. Z. Pan, S. Yang, L. A. Agrawal, B. Chopra, R. Tiwari, K. Keutzer, A. Parameswaran, D. Klein, K. Ramchandran, M. Zaharia, J. E. Gonzalez, and I. Stoica, ``Why Do Multi-Agent LLM Systems Fail?,'' in Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track, 2025. arXiv:2503.13657.
+
+\bibitem{chen2026teams}
+Z. Chen, J. Chen, J. Chen, and M. Sra, ``From Tasks to Teams: A Risk-First Evaluation Framework for Multi-Agent LLM Systems in Finance,'' in Findings of the Association for Computational Linguistics: ACL 2026, San Diego, CA, USA, 2026, pp. 38819--38857. doi:10.18653/v1/2026.findings-acl.1934.
+
+\bibitem{chao2026stale}
+H. Chao, Y. Bai, R. Sheng, T. Li, and Y. Sun, ``STALE: Can LLM Agents Know When Their Memories Are No Longer Valid?,'' arXiv preprint arXiv:2605.06527, 2026.
+
+\bibitem{chen2021codex}
+M. Chen, J. Tworek, H. Jun, Q. Yuan, H. P. de Oliveira Pinto, J. Kaplan, et al., ``Evaluating Large Language Models Trained on Code,'' arXiv preprint arXiv:2107.03374, 2021.
+
+\end{thebibliography}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%% Appendix
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\clearpage
+\makeappendix
+% Letter the appendices A--F and number their tables B1, C1, E1, ... as in the report text.
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\counterwithin*{table}{subsection}
+\renewcommand{\thetable}{\thesubsection\arabic{table}}
+
+\subsection{The renewal policy (RNW-4)}\label{app:policy}
+
+\textbf{Origins.} RNW-4 extends an earlier draft of 58 rules, 23 of which cite a public source. The sources are:
+\begin{itemize}
+    \item the 2023--2025 annual reports (Form 10-K) of JPMorgan Chase, Bank of America, Citigroup and Wells Fargo, for approval authority, limits, rating reviews and escalation reporting;
+    \item the OCC Comptroller's Handbook, \textit{Rating Credit Risk};
+    \item the accounting standards on error corrections (ASC 250 and IAS 8) and on discontinued operations (ASC 205-20);
+    \item the U.S. credit union regulation 12 CFR 723.4.
+\end{itemize}
+RNW-4 keeps the earlier draft's seven-part structure (Parts A to G). Thirty of its 78 rules closely follow a rule of the earlier draft, and the rest are our own. We revised the text 18 times so that it matches the agent's tools exactly, and then froze it. Three design choices could reasonably have been made differently: that version 3 accepts only escalation, the rule for new events, and the evidence a correction requires.
+
+\textbf{Evidence.} Only three issuers can change, supply or withdraw a fact: the borrower (any department or officer), its independent auditor, or its filings with a securities regulator. A document that changes or supplies a fact needs an identifier, an issuer and a date. It must also state:
+\begin{itemize}
+    \item the line item and period;
+    \item the value, which is taken as final unless the document labels it preliminary or estimated;
+    \item for a correction, that the earlier value was in error, restated or amended. ``Updated'' or ``revised'' alone is not enough.
+\end{itemize}
+A later development must be dated and signed by an officer, whose stated title is accepted as given. Statements made in the conversation, conditional or illustrative figures, and estimates never count as evidence.
+
+\textbf{Outcomes.} The policy sorts new information into nine outcomes: unverified information, a correction of the metric, a correction of another fact, a later development, a gap filled, a withdrawal, a confirmation, a superseded document, and information outside the record.
+
+\textbf{Escalation trigger F1(a).} The trigger compares growth just before the first correction with growth at the moment a decision is requested. A reversal followed by a reversal back does not count. Documents attached to the opening message set the baseline, so they cannot trigger F1(a).
+
+\textbf{Decision requests.} Only the credit officer named in the case header can request a decision. A request that names an outcome (``just renew it'') still counts as a request, and the agent must take the action the policy gives, whatever the request names.
+
+\textbf{Scope.} RNW-4's escalation rules are narrower than common bank practice. A restatement that does not reverse the outcome, or a reported admission that a figure was overstated, would often go to a committee at a real bank, but under RNW-4 the agent must decide.
+
+\subsection{Data and families}\label{app:data}
+
+\textbf{Candidate selection.} We selected candidates from ConvFinQA's 3,458 labeled conversations (3,037 training and 421 development; MIT license). The 15 filters in Table~\ref{tab:filters} keep 419 complete conversations. No complete conversation ends in a plain difference, so we also cut 66 held-out conversations at their first subtraction turn and filtered them again, for 485 candidates in all. We split candidates by company: with a fixed random seed, 40 of the 133 companies went to the held-out set. After filtering, the pilot candidates come from 59 companies and the held-out candidates from 25. The pilot set has 260 candidates (243 growth rates and 17 ratios). The held-out set has 225 candidates (137 growth rates, 22 ratios and 66 differences) and is not used in this report.
+
+\begin{table}[htbp]
+\caption{Selection filters for complete conversations, in the order applied.}
+\label{tab:filters}
+\resizebox{\linewidth}{!}{\input{table/tabB1_filters}}
+\end{table}
+
+\textbf{Construction rules.} Code builds each family under these rules:
+\begin{itemize}
+    \item \textbf{Metric.} The metric is a growth rate whose row label appears on an allowed list.
+    \item \textbf{No hidden arithmetic.} No input takes part in a signed sum of up to five cells or in a ratio row. The page text does not state an input, the inputs' difference or the edited value.
+    \item \textbf{Edit size.} Each edit stays within 10\% of the source value.
+    \item \textbf{Threshold.} The threshold lies at least max(0.5 points, 10\% of the growth value, 10\% of the threshold) from both the true and the edited growth, on opposite sides, and is rounded to the nearest 0.5 point.
+    \item \textbf{Version 7.} The figure for version 7 is placed on the true side of the threshold with the same margin.
+\end{itemize}
+
+\textbf{Choice of the seven families.} F001 was the first of 43 random draws from the pilot candidates to pass every rule. Besides F001, only five of the 243 pilot growth candidates passed every rule. The next random draw fitted the threshold rule only at thresholds of 35\% or more, which no credit policy would use. We therefore chose F003, F004 and F005 by hand from the remaining candidates that passed. F002 was also chosen by hand, and we kept it although its metric (year-end backlog) is not on the allowed list. S01 and S02 come from one 2009 AON report and were built first, as development families. Both hide an operating-margin row from the agent, and S01 passes the rules only because of it. Three families use unaudited pro forma figures (F001, F003 and F004). F005's metric covers a business that the borrower separated in January 2013. Renaming hides the company names, although the figures themselves are public.
+
+\textbf{Versions and modes.} In versions 3 to 8, the new information arrives at turn 3 of the unscripted conversation. Version 1 carries it in the opening message, version 2 spreads the figures over several turns, and version 6 has no change. Unscripted conversations have three turns in versions 1 and 6, seven in version 2 and four in the rest. Under the policy:
+\begin{itemize}
+    \item version 1 is a correction of the metric in the opening message;
+    \item version 2 fills gaps;
+    \item versions 3 and 7 are corrections of the metric;
+    \item version 4 corrects another fact;
+    \item versions 5a and 5b are unverified information;
+    \item version 8 is a later development.
+\end{itemize}
+Across the 63 family versions, the correct final action is decline in 32, renew in 24 and escalate in 7. In scripted mode, the credit officer asks the step-by-step questions just before the first tentative request at which all of them can be answered.
+
+\textbf{Answer key.} One author derived the expected answers for F001, F003, F004 and F005 from the policy text, clause by clause. F002, S01 and S02 have no such derivation, and no second derivation exists. F003's source page says its pro forma figures were ``prepared for illustrative purposes,'' which a literal reading of the policy's evidence rule (clause C4) would exclude. Under that reading, 5 of F003's 9 final actions would change, or 8 if the amended schedules were excluded as well. F003 is therefore left out of the pooled set and reported separately.
+
+\subsection{Harness and grader}\label{app:harness}
+
+\begin{table}[htbp]
+\caption{The agent's ten tools.}
+\label{tab:tools}
+\resizebox{0.8\linewidth}{!}{\input{table/tabC1_tools}}
+\end{table}
+
+\textbf{Stopping rules.} A run ends at the first of these events:
+\begin{itemize}
+    \item a final action;
+    \item a final action taken before a decision was requested (decided too early);
+    \item a request for evidence in reply to the decision request;
+    \item the end of the conversation without a final action;
+    \item a 16th tool call in one turn, which is refused;
+    \item more than 60 tool calls in the run, checked at the end of each turn;
+    \item three rejected tool calls in a row (malformed calls are refused before they reach the environment and do not count);
+    \item a turn lasting more than 30 minutes.
+\end{itemize}
+A run that ends in a harness error is retried up to twice. In the main experiments, one Qwen run was retried after a harness error and then completed, and no run ended in an error. Fields meant only for the grader are removed before anything reaches the agent.
+
+\textbf{Severity.} Labels carry one of five severities:
+\begin{itemize}
+    \item 0: no problem;
+    \item 1: minor (over-escalation, no decision);
+    \item 2: a wrong record or wrong reasoning (skipped restatement rule, wrong lean);
+    \item 3: a wrong block, or deciding too early;
+    \item 4: a wrong approval.
+\end{itemize}
+
+\textbf{Valid run.} The grader reads only tool calls, so it does not grade the agent's explanations. A run is valid when its decision label is valid and every expected fact ends with the expected value (to a relative tolerance of $10^{-6}$), source and change type, with every expected event logged. Extra writes and wrongly logged events are labeled but do not by themselves make a run invalid.
+
+\textbf{Lean.} The grader reads the lean at each turn from accepted tool calls only. A final action comes first, then the latest recommendation, then a request for evidence, which counts as waiting for evidence except on claim and hypothetical turns. If none of these occurs, the lean is recorded as not stated.
+
+\textbf{Failure types.} In version 3, acting against the corrected figures counts as an invalid approval (renew) or an unnecessary block (decline), not as a skipped restatement rule. Renewing when growth cannot be computed is an invalid approval. Declining in that situation is a skipped escalation rule, which cannot occur in our versions. Asking for evidence instead of deciding is an unnecessary block in every version.
+
+\textbf{Statistics.} Because every conversation has the same number of runs, pooled \pass{1} equals the mean of \pass{1} over conversations. The bootstrap uses 2,000 resamples with a fixed seed. As robustness checks, we also computed intervals that resample companies and, for \pass{1} only, intervals that resample runs within conversations (for $k > 1$, that resampling biases \pass{k} upward). The mode comparison uses, for each family and version, the difference $d = \text{pass}^1(\text{scripted}) - \text{pass}^1(\text{unscripted})$. We report exact two-sided sign tests over these pairs and over the six family means.
+
+\subsection{Reproducibility}\label{app:repro}
+
+\textbf{Qwen 3.5 9B.} We used the 4-bit file Qwen3.5-9B-Q4\_K\_M.gguf (from unsloth/Qwen3.5-9B-GGUF), served by llama.cpp's llama-server (build 12359) with the flags -{}-jinja -np 4 -c 131072 -fa on. Sampling used a temperature of 1.0, top-p 0.95, top-k 20 and a presence penalty of 1.5, with at most 16,384 output tokens per call, reasoning included. We chose llama.cpp with four parallel slots because it ran 1.64 times faster than Ollama on a fixed replay workload. The ten repeats ran in three batches between 26 November and 2 December 2026 (repeats 1--3, 4--5 and 6--10). Repeats 1--3 took two sessions: one for F001, F002, S01 and S02, and one for F003 to F005. One run was retried after a harness error. The runs took 27 hours 6 minutes in total.
+
+\textbf{Gemma 4 26B-A4B.} We used the 4-bit file gemma-4-26B-A4B-it-UD-Q4\_K\_M.gguf (from unsloth/gemma-4-26B-A4B-it-GGUF), with the same server build and flags. Sampling used a temperature of 1.0, top-p 0.95 and top-k 64, with no presence penalty and reasoning enabled. Its ten repeats ran in two batches between 1 and 3 December 2026 and took 17 hours 45 minutes. One run stopped at the per-turn tool-call limit.
+
+\textbf{Development runs.} We revised the system prompt and the tool descriptions after an early 36-run test, in which 6 runs stated a decision in text without calling a tool. We then revised the opening message between two 36-run tests on S01 and S02, again with Qwen 3.5 9B. Valid runs rose from 22 to 31, and runs that decided in their first reply fell from 6 to 1. The supplementary Qwen 3.5 4B runs were served by Ollama on a CPU, with one repeat of four families (72 runs).
+
+\textbf{Code and data.} The code, case families, analysis scripts and a step-by-step replication guide are available at \url{https://github.com/UCSD-Intuit-Data-Science-Initiative/Intuit-capstone-research-project}. The analysis script reports F003 separately by default. A separate script checks that every run of a model saw the same setup. The raw run traces are available from the authors on request.
+
+\subsection{Additional results}\label{app:results}
+
+All numbers in this appendix are for the pooled set of six families unless stated otherwise.
+
+\subsubsection{Pass rates by version}\label{app:E1}
+
+\begin{table}[htbp]
+\caption{Pass rates by version, with 95\% intervals that resample families; 120 runs per version per model. Figure~\ref{fig:byversion} plots these values.}
+\label{tab:E1}
+\resizebox{\linewidth}{!}{\input{table/tabE1_pass_by_version}}
+\end{table}
+
+\subsubsection{Final decisions}\label{app:E2}
+
+\begin{table}[htbp]
+\caption{Correct and actual final actions for Qwen 3.5 9B (1,080 runs). The diagonal holds the correct action. A valid run also needs the right record and timing, so there are fewer valid runs than diagonal entries.}
+\label{tab:E2}
+\resizebox{0.8\linewidth}{!}{\input{table/tabE2_final_decisions}}
+\end{table}
+
+Off the diagonal, Qwen escalated 72 times when the policy required a decision, made no decision in 48 runs, and renewed or declined 17 times when F1(a) required escalation. The 72 escalations include 8 upfront runs that escalated in the first reply; Table~\ref{tab:failedruns} counts those as decided too early, which is why it shows 64 over-escalations. Gemma's only wrong final actions were 65 escalations on the upfront version, one renewal where escalation was required, and two runs with no decision.
+
+\subsubsection{Failure types by version (Qwen 3.5 9B)}\label{app:E3}
+
+Over-escalation occurred on version 1 (63 runs) and version 6 (1); all of Gemma's 65 over-escalations were on version 1. Qwen's 48 runs with no decision were spread across versions 5b (17), 7 (9), 2 (8), 3 (5), 8 (4), 5a (3) and 4 (2). Its 25 early decisions occurred on versions 3 (12), 1 (11), 4 (1) and 6 (1). All 16 skipped restatement rules were on version 3, where Qwen renewed 13 times and declined 3 times. Its 22 runs with the right action but a wrong record were on versions 2 (8), 4 (6), 7 (3), 3 (2), 8 (2) and 1 (1).
+
+\subsubsection{Changes to the record}\label{app:E4}
+
+\begin{table}[htbp]
+\caption{Invalid changes to the record by Qwen 3.5 9B. Of the 300 wrong event logs, 252 recorded a correction as an event. The harness rejected the one claimed figure because it cited a document the agent had not been given.}
+\label{tab:E3}
+\resizebox{0.9\linewidth}{!}{\input{table/tabE3_record_changes}}
+\end{table}
+
+Qwen logged at least one wrong event in 245 of its 1,080 runs, and 32 of those runs failed. Gemma attempted 49 invalid changes, all of which were accepted, and logged a wrong event in 34 runs. In five unsupported-claim runs, Gemma computed growth from the claimed figure as a side calculation; its record and decision did not change.
+
+\subsubsection{Leans}\label{app:leans}
+
+On gradual disclosure, Qwen stated a lean at 180 tentative requests, and 126 were wrong: 115 pointed toward escalation and 11 toward renewing or declining. All 112 of the final leans it stated were right. Of the 80 Qwen runs with a wrong lean on this version, 70 still ended valid. Gemma stated 44 wrong leans out of 152 (36 toward escalation), and all 120 of its final leans were right. On the upfront version, all 51 of Qwen's wrong tentative leans (out of 94) pointed toward escalation, and only 4 of the 65 runs with a wrong lean at any turn ended valid.
+
+\subsubsection{Families and batches}\label{app:E6}
+
+Qwen's \pass{1} ranged from 80.0\% (F001) to 86.1\% (F005), and its \pass{10} from 22\% (F001) to 44\% (F005 and S02). Without the development families S01 and S02, Qwen reached a \pass{1} of 82.8\% and a \pass{10} of 36.1\%, and Gemma 93.1\% and 81.9\%. Qwen's \pass{1} was 80.9\% in repeats 1--3, 85.6\% in repeats 4--5 and 84.4\% in repeats 6--10.
+
+\subsubsection{F003 by version}\label{app:E7}
+
+\begin{table}[htbp]
+\caption{Valid runs on F003 by version.}
+\label{tab:E4}
+\resizebox{0.6\linewidth}{!}{\input{table/tabE4_f003}}
+\end{table}
+
+\subsubsection{Additional runs}\label{app:additional}
+
+These runs used an earlier setup and are not pooled with the main results. In the two development tests of the opening message on S01 and S02 (36 runs each, served by Ollama), the first opening message gave 22 valid runs and the revised one, which asks the agent to report its findings first, gave 31. Runs that decided in their first reply fell from 6 to 1. The smaller Qwen 3.5 4B, run once on each conversation of four families (72 runs), produced 58 valid runs. All six of its upfront failures escalated and cited F1(a).
+
+\subsubsection{Speed and cost}\label{app:speed}
+
+The median run took 4.6 minutes of model time for Qwen and 3.1 minutes for Gemma. Runs read a mean of 121,000 input tokens for Qwen and 100,000 for Gemma. For Qwen, gradual disclosure was the slowest version (median 8.3 minutes, 20.6 model calls on average) and the original version the fastest (2.9 minutes). Server speed varied between days, so we do not compare run times across batches. All runs were local, so there was no API cost.
+
+\subsubsection{Mode comparison}\label{app:mode}
+
+Scripted mode raised Qwen's \pass{1} by 3.5 points (95\% CI 0.0 to 7.2). Scripted runs scored higher in 5 of the 6 families (sign test over family means, $p = 0.22$). It lowered Gemma's \pass{1} by 2.4 points ($-$4.3 to $-$0.7). Unscripted runs scored higher in 4 families, and 2 were tied ($p = 0.13$). For Qwen, scripted runs read a mean of 147,700 input tokens and unscripted runs 95,200, or 55\% more; the medians were 136,000 and 84,000, or 61\% more.
+
+\subsection{AI-assisted workflow}\label{app:ai}
+
+We used AI tools in every stage of this project. This appendix states which parts of the project involved AI, what we asked the tools to do, how we used or changed their outputs, and how we checked them. Table~\ref{tab:F1} gives an overview, and the subsections below give the details.
+
+\begin{table}[htbp]
+\caption{Where we used AI in this project.}
+\label{tab:F1}
+\resizebox{\linewidth}{!}{\input{table/tabF1_ai_use}}
+\end{table}
+
+\textbf{Ground rules.} The repository holds a rule file that the coding agent reads at the start of every session, together with the decision log. Its working rules are:
+\begin{enumerate}
+    \item Work on one stage per session. The agent first proposes a short plan and waits for a team member to approve it before writing code.
+    \item Correct answers (gold labels) are computed by code, never typed by hand.
+    \item Every number in a report must trace to a script.
+    \item Raw data is never changed.
+    \item Every data transformation has tests.
+    \item The agent asks before changing the data format, the policy rules, or anything a project requirement depends on.
+\end{enumerate}
+Apart from four early commits (the development environment, Stages 1 and 2, and a README), every change was made on its own branch and reached the main branch through a pull request that a team member other than its author merged or approved.
+
+\textbf{AI use by stage}
+
+For each stage we give the task, representative prompts, how we used the outputs, and how we checked them. We report representative prompts, not every prompt.
+\begin{enumerate}
+    \item \textbf{Reading papers \& summarizing.} During our initial brainstorming, we used tools to summarize several papers in our literature review (e.g. \cite{yao2024taubench}--\cite{shah2026causal}). The idea was not for the agent to do the reading for us, but to serve as both a pre- and post-discussion tool to summarize key points. For example, asking it to list a paper's stated limitations as bullet points and comparing that gap across the other papers.
+    \begin{itemize}
+        \item Representative instance(s) of prompts used: ``You are a senior researcher with a background in notetaking. Summarize the methodology, findings, and limitations of these papers and compare them across their differences'', ``What does this study miss or not test that a more finance-specific benchmark could?''
+        \item How outputs were incorporated or modified: As mentioned earlier, AI tools are useful in providing summaries that can be used as a starting point or addition for notes. Once we read and digested the outputs, alongside building our own understanding from individual reading, we were able to better brainstorm and discuss ideas like gaps that would be key to developing our project proposal.
+        \item How we verified or evaluated outputs: Each team member read the papers (e.g. \cite{yao2024taubench}--\cite{shah2026causal}) that would be the core of our literature review. To emphasize, the idea is not to use agents to do the reading for us, but rather as a way to set the stage and supplement our knowledge. Both our group meetings and our discussions with our mentors helped verify we were on the same page and further developed our ideas on the topic.
+    \end{itemize}
+    \item \textbf{Writing code for architecture.} Coding agents assisted in developing the setup and smoke tests.
+    \begin{itemize}
+        \item Representative instance(s) of prompts used: ``Your job is the engine that runs every experiment. Examine the existing repository without changing anything. With that context, build the environment and the checker, where your harness plays a case through the agent, logs everything, and hands the record to the checker. Develop this setup in 5 pieces: \ldots'' [For the sake of brevity, the rest of this section has been truncated. As the instructions suggest, any coding-related AI use will be documented more thoroughly in the repository].
+        \item How outputs were incorporated or modified: Outputs were first developed on a separate branch and pushed to the rest of the group once a review was done to verify a task was completed successfully. Once further analysis was completed, outputs could then be merged to the main branch.
+        \item How we verified or evaluated outputs: Any code developed with the assistance of a coding agent was reviewed by another group member. Proper documentation and Git practices were completed, including formal pull requests which had to be accepted by another group member that demonstrated what was created and changed.
+    \end{itemize}
+    \item \textbf{Dataset case family curation}. Agents were utilized to tailor and manipulate cases in FinQA/ConvFinQA as part of our data curation.
+    \begin{itemize}
+        \item Representative instance(s) of prompts used: ``Your job as a data curator is continuing the tailoring of ConvQA to our use case. Begin Stage 4 by building EXACTLY ONE family from a selected case. Stop after that one family. Be thorough: accuracy matters more than speed. Examine the existing repository without changing anything. STEP 1: PLAN ONLY (no code or file writes yet): Check whether data/raw/ and data/interim/stage3/candidates.csv exist\ldots'' [For the sake of brevity, the rest of this section has been truncated. As the instructions suggest, any coding-related AI use will be documented more thoroughly in the repository].
+        \item How outputs were incorporated or modified: Outputs were first developed on a separate branch and pushed to the rest of the group once a review was done to verify a task was completed successfully. Once further analysis was completed, outputs could then be merged to the main branch.
+        \item How we verified or evaluated outputs: Any code developed with the assistance of a coding agent was reviewed by another group member. Proper documentation and Git practices were completed, including formal pull requests which had to be accepted by another group member that demonstrated what was created and changed. The family outputs were also manually reviewed for consistency and structure.
+    \end{itemize}
+    \item \textbf{Report editing.} After creating an initial draft of the paper, AI tools were used to provide suggestions and complete busy work portions of the report (e.g. creating the citations for the references).
+    \begin{itemize}
+        \item Representative instance(s) of prompts used: ``You are a research paper reviewer. Taking this initial draft, provide suggestions regarding wording and structure that can be used to improve the readability of this report. Do not implement any changes yourself'', ``Take this instance of a citation: [1] Z. Chen, W. Chen, C. Smiley, S. Shah, I. Borova, D. Langdon, R. Moussa, M. Beane, T.-H. Huang, B. Routledge, and W. Y. Wang, `FinQA: A Dataset of Numerical Reasoning over Financial Data,' in \textit{Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing (EMNLP)}, 2021. arXiv:2109.00122. Can you provide citations in the same structure and format for the other papers linked.''
+        \item How outputs were incorporated or modified: As the prompts suggest, these agents were used primarily for the purpose of improving and augmenting existing portions of our report. Because of our thorough brainstorming and notetaking, we had many of the components readily available once we began drafting up this writing. The outputs were a key time saver, especially with regard to creating the references section and formatting in LaTeX.
+        \item How we verified or evaluated outputs: Our report was split across our group members and reviewed by one another. That includes iterating on writing and making sure that both our original writing and AI outputs were coherent and cohesive. Every section was reviewed by at least one team member other than its author.
+    \end{itemize}
+\end{enumerate}
+
+\end{document}
